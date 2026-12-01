@@ -31,6 +31,8 @@ All onboarding dropdowns use the reusable `SearchableSelect` component with
 label filtering, keyboard navigation, selection indicators and disabled states.
 Typing filters options but never saves an arbitrary value. Hajj/Umrah remain
 multi-select checkboxes, and unknown-country regions remain free-text fields.
+Saved selections stay visible when a dropdown receives focus; typing starts
+filtering without changing the saved value until an option is selected.
 Shared input and dropdown labels render trailing required-field asterisks in red.
 Year Established uses a digits-only text input with a mobile numeric keyboard.
 Nigerian business applicants select a Business Type and enter only the numeric

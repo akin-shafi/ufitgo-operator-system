@@ -22,6 +22,7 @@ export function SearchableSelect({
   const listId = `${inputId}-options`
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [searching, setSearching] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const list = useRef<HTMLUListElement>(null)
   const selected = options.find((option) => option.value === value)
@@ -43,6 +44,7 @@ export function SearchableSelect({
 
   const showOptions = () => {
     setQuery("")
+    setSearching(false)
     const index = options.findIndex((option) => option.value === value)
     setActiveIndex(Math.max(0, index))
     setOpen(true)
@@ -61,11 +63,12 @@ export function SearchableSelect({
         <input id={inputId} role="combobox" aria-autocomplete="list" aria-expanded={expanded}
           aria-controls={listId} aria-activedescendant={expanded && activeOption ? `${listId}-${activeIndex}` : undefined}
           autoComplete="off" disabled={disabled} placeholder={expanded ? "Type to search..." : placeholder}
-          value={expanded ? query : selected?.label ?? value}
+          value={expanded && searching ? query : selected?.label ?? value}
           onFocus={showOptions}
+          onFocusCapture={(event) => event.currentTarget.select()}
           onClick={() => { if (!open) showOptions() }}
           onBlur={() => { setOpen(false); setQuery("") }}
-          onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); setOpen(true) }}
+          onChange={(event) => { setQuery(event.target.value); setSearching(true); setActiveIndex(0); setOpen(true) }}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault()
