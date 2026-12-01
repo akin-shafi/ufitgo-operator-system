@@ -35,6 +35,8 @@ export type OnboardingFormData = {
   partnerType: "tour-operator"| "transport" | "sim-seller" | "tour-guide" | ""
   // Step 2 - Company Info
   country: string
+  state: string
+  serviceTypes: ("hajj" | "umrah")[]
   companyName: string
   tradingName: string
   rcNumber: string
@@ -70,6 +72,8 @@ export type OnboardingFormData = {
 export const initialOnboardingData: OnboardingFormData = {
   partnerType: "",
   country: "Nigeria",
+  state: "",
+  serviceTypes: [],
   companyName: "",
   tradingName: "",
   rcNumber: "",

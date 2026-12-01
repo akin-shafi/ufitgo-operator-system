@@ -1,6 +1,7 @@
 // src/components/onboarding/StepCompanyInfo.tsx
 import { Input } from "../common/Input"
 import { OnboardingFormData } from "../../api/services/auth.service"
+import { AddressInput } from "./AddressInput"
 
 interface StepCompanyInfoProps {
   data: OnboardingFormData
@@ -17,6 +18,9 @@ const EXPERTISE_OPTIONS = [
   "Museums & Exhibitions",
   "VIP & Executive Services",
 ]
+
+const NIGERIAN_STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Federal Capital Territory", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"]
+const SAUDI_REGIONS = ["Riyadh", "Makkah", "Madinah", "Eastern Province", "Asir", "Al Bahah", "Al Jawf", "Al Qassim", "Hail", "Jazan", "Najran", "Northern Borders", "Tabuk"]
 
 export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
   const isSaudi = data.country === "Saudi Arabia"
@@ -44,19 +48,38 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Country */}
-        <div className="sm:col-span-2">
-          <label className="block text-sm font-medium mb-1.5">
+        <div>
+          <label htmlFor="onboarding-country" className="block text-sm font-medium mb-1.5">
             Country of Operation <span className="text-red-500">*</span>
           </label>
           <select
+            id="onboarding-country"
             value={data.country}
-            onChange={(e) => update({ country: e.target.value })}
+            onChange={(e) => update({ country: e.target.value, state: "" })}
             className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
           >
             <option value="Nigeria">Nigeria</option>
             <option value="Saudi Arabia">Saudi Arabia</option>
             <option value="Other">Other</option>
           </select>
+        </div>
+        <div>
+          {data.country === "Other" ? (
+            <>
+              <label htmlFor="onboarding-state" className="block text-sm font-medium mb-1.5">State / Region</label>
+              <input id="onboarding-state" value={data.state} onChange={(e) => update({ state: e.target.value })} maxLength={200}
+                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all" />
+            </>
+          ) : (
+            <>
+              <label htmlFor="onboarding-state" className="block text-sm font-medium mb-1.5">State / Region</label>
+              <select id="onboarding-state" value={data.state} onChange={(e) => update({ state: e.target.value })}
+                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all">
+                <option value="">Select state or region</option>
+                {(isSaudi ? SAUDI_REGIONS : NIGERIAN_STATES).map((state) => <option key={state} value={state}>{state}</option>)}
+              </select>
+            </>
+          )}
         </div>
 
         {isGuide ? (
@@ -146,22 +169,25 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
               placeholder="e.g. 2015"
               type="number"
             />
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium mb-1.5">
-                Office Address <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                value={data.officeAddress}
-                onChange={(e) => update({ officeAddress: e.target.value })}
-                placeholder="Full address including city and state"
-                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all resize-none"
-              />
-            </div>
+            <AddressInput value={data.officeAddress} country={data.country} state={data.state}
+              onChange={(officeAddress) => update({ officeAddress })} />
 
             {/* Tour Operator specific */}
             {data.partnerType === "tour-operator"&& (
               <>
+                <fieldset className="sm:col-span-2">
+                  <legend className="block text-sm font-medium mb-2">Service type <span className="font-normal text-gray-500">(select all that apply)</span></legend>
+                  <div className="flex flex-wrap gap-4">
+                    {(["hajj", "umrah"] as const).map((service) => (
+                      <label key={service} className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={data.serviceTypes.includes(service)}
+                          onChange={(event) => update({ serviceTypes: event.target.checked
+                            ? [...data.serviceTypes, service] : data.serviceTypes.filter((item) => item !== service) })} />
+                        {service === "hajj" ? "Hajj" : "Umrah"}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 {!isSaudi && (
                   <Input
                     label="NAHCON License Number *"
