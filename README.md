@@ -48,7 +48,7 @@ details and payment settings. Operators can save a draft or save and submit it
 for admin review. Submitted packages are locked until approved or returned with
 a reason; approval publishes the reviewed package. Changes to approved packages
 require deactivation and a new submission. Previously active or inactive legacy
-packages retain their previous publication behavior. Operators can see review
+packages retain their previous publication behavior... Operators can see review
 status and requested changes in the package list.
 
 The payment form offers 50/50, 60/40, 70/30 and 30/70 splits.
