@@ -18,15 +18,18 @@ type Draft = {
   telecomPermit: string; supportedNetworks: string; guideLanguages: string; guideExperience: string
   guideExpertise: string[]; directorTitle: string; directorName: string; directorPhone: string
   directorWhatsApp: string; description: string
+  licenceRelationship: OnboardingFormData["licenceRelationship"]; principalName: string; principalLicence: string
 }
 
 function draftFromForm(data: OnboardingFormData): Draft {
   const { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
     transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
-    guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description } = data
+    guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description,
+    licenceRelationship, principalName, principalLicence } = data
   return { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
     nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
-    guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description }
+    guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description,
+    licenceRelationship, principalName, principalLicence }
 }
 
 function message(error: unknown): string {
@@ -76,6 +79,8 @@ export default function SignupScreen() {
           ...previous, ...saved, rcNumber: cacNumber ?? previous.rcNumber,
           state: saved.state ?? "", serviceTypes: saved.serviceTypes ?? [],
           businessType: saved.businessType ?? "",
+          licenceRelationship: saved.licenceRelationship ?? "", principalName: saved.principalName ?? "",
+          principalLicence: saved.principalLicence ?? "",
           partnerType: account.partnerType, email: account.email,
           directorPhone: saved.directorPhone ?? searchParams.get("wa_phone") ?? previous.directorPhone,
           password: "", confirmPassword: "",
@@ -183,7 +188,7 @@ export default function SignupScreen() {
           <p className="text-sm text-gray-600">Save your draft before leaving. The next step collects documents and bank details; this draft is not yet submitted.</p>
         </>
       )}
-      {!restoring && !restoreFailed && step === 5 && <StepEvidence />}
+      {!restoring && !restoreFailed && step === 5 && <StepEvidence data={formData} />}
     </OnboardingLayout>
   )
 }

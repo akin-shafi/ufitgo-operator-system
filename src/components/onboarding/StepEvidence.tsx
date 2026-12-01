@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { onboardingService } from "../../api/services/auth.service"
+import { onboardingService, type OnboardingFormData } from "../../api/services/auth.service"
 import { Input } from "../common/Input"
 import { SearchableSelect } from "../common/SearchableSelect"
 
@@ -13,7 +13,9 @@ function errorText(error: unknown) {
   return "Could not complete the request. Please try again."
 }
 
-export function StepEvidence() {
+export function StepEvidence({ data }: { data?: OnboardingFormData }) {
+  const isAffiliate = data?.country === "Nigeria" && data.partnerType === "tour-operator" && data.licenceRelationship === "affiliate"
+  const isDirect = data?.country === "Nigeria" && data.partnerType === "tour-operator" && data.licenceRelationship === "direct"
   const [documents, setDocuments] = useState<Document[]>([])
   const [candidate, setCandidate] = useState<Candidate | null>(null)
   const [type, setType] = useState("cac")
@@ -101,6 +103,13 @@ export function StepEvidence() {
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
       <section className="space-y-3">
         <h3 className="font-semibold">Business documents</h3>
+        {(isAffiliate || isDirect) && <div className="rounded-xl border border-border bg-bg p-4 text-sm space-y-2">
+          <p className="font-medium">{isAffiliate ? "Affiliation evidence" : "Your licence evidence"}</p>
+          <p>{isAffiliate
+            ? `Upload the licence for ${data?.principalName || "your licensed principal"} under Licence. Upload your written authorisation or affiliation agreement under Other. It should identify both businesses, the covered Hajj/Umrah services and validity dates.`
+            : "Upload your company's NAHCON licence under Licence, showing the covered services and validity dates."}</p>
+          <p className="text-fg/60">Use your own company's CAC certificate under Business registration. Documents remain pending verification and do not grant approval or publishing access.</p>
+        </div>}
         <SearchableSelect label="Document type" value={type} onChange={setType}
           options={[{ value: "cac", label: "Business registration (CAC / CR)" }, { value: "license", label: "Licence" },
             { value: "insurance", label: "Insurance" }, { value: "id_card", label: "Identity document" },

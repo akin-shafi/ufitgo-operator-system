@@ -25,6 +25,17 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
 
+Nigerian tour operators choose Direct licence holder or Affiliated agent /
+business in a dedicated licence section. Direct holders enter their own licence;
+affiliates enter the principal's legal name and licence separately from their
+own CAC registration. Switching paths preserves draft edits without treating a
+principal's licence as the applicant's. Old drafts are not assumed to be direct
+holders. The evidence step explains which licence and authorisation documents
+to upload, including covered services and validity dates. Authorisation uses the
+existing Other document category; documents remain pending review. These draft
+fields do not grant approval or publishing rights. Deploy the updated operator
+API before the portal; no new migration is needed for these JSON draft fields.
+
 Signed-in applicants see their email and a Sign out action instead of login
 links. Signing out returns to login; save draft changes before leaving.
 All onboarding dropdowns use the reusable `SearchableSelect` component with

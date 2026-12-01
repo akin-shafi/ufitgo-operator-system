@@ -195,7 +195,41 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                     ))}
                   </div>
                 </fieldset>
-                {!isSaudi && (
+                {isNigeria && (
+                  <section aria-labelledby="licence-relationship-heading" className="sm:col-span-2 rounded-2xl border border-border bg-bg p-4 sm:p-5 space-y-4">
+                    <div>
+                      <h3 id="licence-relationship-heading" className="font-semibold">Licence &amp; affiliation</h3>
+                      <p className="mt-1 text-sm text-fg/60">Tell us whose licence covers your services. Your company registration above must remain your own.</p>
+                    </div>
+                    <SearchableSelect label="Licence relationship *" value={data.licenceRelationship}
+                      options={[{ value: "", label: "Select licence relationship" }, { value: "direct", label: "Direct licence holder" },
+                        { value: "affiliate", label: "Affiliated agent / business" }]}
+                      onChange={(value) => {
+                        if (value === "" || value === "direct" || value === "affiliate") update({ licenceRelationship: value })
+                      }} />
+                    {data.licenceRelationship === "direct" && <Input label="Your NAHCON Licence Number *"
+                      value={data.nahconLicense} maxLength={200} placeholder="As shown on your licence"
+                      onChange={(event) => update({ nahconLicense: event.target.value })} />}
+                    {data.licenceRelationship === "affiliate" && <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Input label="Licensed Principal's Legal Name *" value={data.principalName} maxLength={200}
+                          placeholder="Name on the principal's licence"
+                          onChange={(event) => update({ principalName: event.target.value })} />
+                        <Input label="Principal's NAHCON Licence Number *" value={data.principalLicence} maxLength={200}
+                          placeholder="As shown on the principal's licence"
+                          onChange={(event) => update({ principalLicence: event.target.value })} />
+                      </div>
+                      <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-fg/80">
+                        In the documents step, provide the principal's licence and written authorisation covering your selected Hajj and/or Umrah services, including its validity dates.
+                        Affiliation is subject to verification and does not mean your business is independently licensed.
+                      </p>
+                    </>}
+                    {!data.licenceRelationship && <p className="text-sm text-fg/60">
+                      Select a relationship to see the relevant fields. Any previously saved licence details are kept until you update them.
+                    </p>}
+                  </section>
+                )}
+                {!isSaudi && !isNigeria && (
                   <Input
                     label="NAHCON License Number *"
                     value={data.nahconLicense}

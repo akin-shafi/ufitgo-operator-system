@@ -47,6 +47,9 @@ export type OnboardingFormData = {
   officeAddress: string
   // Step 2 - Tour Operator
   nahconLicense: string
+  licenceRelationship: "" | "direct" | "affiliate"
+  principalName: string
+  principalLicence: string
   capacity: string
   // Step 2 - Transport
   transportReg: string
@@ -84,6 +87,9 @@ export const initialOnboardingData: OnboardingFormData = {
   yearEstablished: "",
   officeAddress: "",
   nahconLicense: "",
+  licenceRelationship: "",
+  principalName: "",
+  principalLicence: "",
   capacity: "",
   transportReg: "",
   fleetSize: "",
