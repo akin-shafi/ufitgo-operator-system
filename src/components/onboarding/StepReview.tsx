@@ -65,7 +65,12 @@ export function StepReview({ data, agreed, onAgreedChange }: StepReviewProps) {
       <div className="bg-bg rounded-xl p-4 border border-border">
         <h3 className="text-sm font-semibold mb-3">{isGuide ? "Contact Details" : "Director & Contact"}</h3>
         {!isGuide && <ReviewRow label="Title" value={data.directorTitle} />}
-        {!isGuide && <ReviewRow label="Director Name" value={data.directorName} />}
+        {!isGuide && (data.directorFirstName || data.directorLastName ? (
+          <>
+            <ReviewRow label="Director First Name" value={data.directorFirstName} />
+            <ReviewRow label="Director Last Name" value={data.directorLastName} />
+          </>
+        ) : <ReviewRow label="Director Name" value={data.directorName} />)}
         <ReviewRow label="Phone" value={data.directorPhone} />
         <ReviewRow label="WhatsApp" value={data.directorWhatsApp} />
         <ReviewRow label="Email" value={data.email} />

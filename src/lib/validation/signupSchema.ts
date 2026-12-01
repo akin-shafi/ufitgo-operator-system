@@ -32,6 +32,8 @@ export const onboardingSchema = z
     // Step 3
     directorTitle: z.string().optional(),
     directorName: z.string().optional(),
+    directorFirstName: z.string().max(200).optional(),
+    directorLastName: z.string().max(200).optional(),
     directorPhone: z.string().min(1, "Phone number is required"),
     directorWhatsApp: z.string().optional(),
     directorNin: z.string().optional(),

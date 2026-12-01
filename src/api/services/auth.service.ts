@@ -64,6 +64,8 @@ export type OnboardingFormData = {
   // Step 3 - Director / Contact
   directorTitle: string
   directorName: string
+  directorFirstName: string
+  directorLastName: string
   directorPhone: string
   directorWhatsApp: string
   contactPersonName: string
@@ -101,6 +103,8 @@ export const initialOnboardingData: OnboardingFormData = {
   guideExpertise: [],
   directorTitle: "Mr",
   directorName: "",
+  directorFirstName: "",
+  directorLastName: "",
   directorPhone: "",
   directorWhatsApp: "",
   contactPersonName: "",

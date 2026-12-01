@@ -25,6 +25,10 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
 
+Director First Name and Director Last Name are saved separately. Older full
+names are retained and shown for confirmation rather than automatically split.
+Deploy the operator API accepting these draft fields before the portal.
+
 The contact step groups Contact Person Name before Contact Person WhatsApp.
 The name is saved separately from the director's name. The read-only login email
 is omitted here and remains visible in the signed-in header. Deploy the operator

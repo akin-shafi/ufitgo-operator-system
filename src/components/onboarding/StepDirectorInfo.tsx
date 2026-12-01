@@ -30,12 +30,29 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
                 onChange={(directorTitle) => update({ directorTitle })}
                 options={["Alhaji", "Hajia", "Mr", "Mrs", "Dr"].map((title) => ({ value: title, label: title }))} />
             </div>
-            <Input
-              label="Director Full Name *"
-              value={data.directorName}
-              onChange={(e) => update({ directorName: e.target.value })}
-              placeholder="Full legal name"
-            />
+            <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2">
+              <Input
+                label="Director First Name *"
+                value={data.directorFirstName}
+                onChange={(e) => update({ directorFirstName: e.target.value })}
+                placeholder="First name"
+                autoComplete="given-name"
+                maxLength={200}
+              />
+              <Input
+                label="Director Last Name *"
+                value={data.directorLastName}
+                onChange={(e) => update({ directorLastName: e.target.value })}
+                placeholder="Last name"
+                autoComplete="family-name"
+                maxLength={200}
+              />
+              {data.directorName && (!data.directorFirstName || !data.directorLastName) && (
+                <p className="sm:col-span-2 text-sm text-fg/60">
+                  Previously saved name: {data.directorName}. Please confirm the first and last names above.
+                </p>
+              )}
+            </div>
           </>
         )}
 
