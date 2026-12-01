@@ -59,18 +59,6 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
           placeholder={isGuide ? "your@email.com" : "info@company.com"}
         />
 
-        {!isGuide && (
-          <div className="sm:col-span-2">
-            <label className="block text-sm font-medium mb-1.5">Brief description of your services</label>
-            <textarea
-              rows={4}
-              value={data.description}
-              onChange={(e) => update({ description: e.target.value })}
-              placeholder="Describe your company and services..."
-              className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all resize-none"
-            />
-          </div>
-        )}
       </div>
     </div>
   )

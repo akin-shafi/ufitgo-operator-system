@@ -25,6 +25,9 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
 
+The contact step does not ask for a free-text service description. Descriptions
+already saved in older drafts are preserved when continuing onboarding.
+
 Nigerian tour operators choose Direct licence holder or Affiliated agent /
 business in a dedicated licence section. Direct holders enter their own licence;
 affiliates enter the principal's legal name and licence separately from their
