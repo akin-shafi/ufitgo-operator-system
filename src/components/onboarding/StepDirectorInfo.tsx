@@ -45,20 +45,21 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
           onChange={(e) => update({ directorPhone: e.target.value })}
           placeholder="e.g. 08012345678"
         />
-        <Input
-          label="Contact Person WhatsApp"
-          value={data.directorWhatsApp}
-          onChange={(e) => update({ directorWhatsApp: e.target.value })}
-          placeholder="WhatsApp number"
-        />
-        <Input
-          label="Verified login email"
-          type="email"
-          value={data.email}
-          disabled
-          placeholder={isGuide ? "your@email.com" : "info@company.com"}
-        />
-
+        <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2">
+          <Input
+            label="Contact Person Name"
+            value={data.contactPersonName}
+            onChange={(e) => update({ contactPersonName: e.target.value })}
+            placeholder="Full name of your contact person"
+            maxLength={200}
+          />
+          <Input
+            label="Contact Person WhatsApp"
+            value={data.directorWhatsApp}
+            onChange={(e) => update({ directorWhatsApp: e.target.value })}
+            placeholder="WhatsApp number"
+          />
+        </div>
       </div>
     </div>
   )

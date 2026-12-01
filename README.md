@@ -25,6 +25,11 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
 
+The contact step groups Contact Person Name before Contact Person WhatsApp.
+The name is saved separately from the director's name. The read-only login email
+is omitted here and remains visible in the signed-in header. Deploy the operator
+API accepting `contactPersonName` before this portal update; no migration is needed.
+
 The contact step does not ask for a free-text service description. Descriptions
 already saved in older drafts are preserved when continuing onboarding.
 

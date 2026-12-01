@@ -17,18 +17,18 @@ type Draft = {
   yearEstablished: string; nahconLicense: string; capacity: string; transportReg: string; fleetSize: string
   telecomPermit: string; supportedNetworks: string; guideLanguages: string; guideExperience: string
   guideExpertise: string[]; directorTitle: string; directorName: string; directorPhone: string
-  directorWhatsApp: string; description: string
+  directorWhatsApp: string; contactPersonName: string; description: string
   licenceRelationship: OnboardingFormData["licenceRelationship"]; principalName: string; principalLicence: string
 }
 
 function draftFromForm(data: OnboardingFormData): Draft {
   const { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
     transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
-    guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description,
+    guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, contactPersonName, description,
     licenceRelationship, principalName, principalLicence } = data
   return { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
     nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
-    guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description,
+    guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, contactPersonName, description,
     licenceRelationship, principalName, principalLicence }
 }
 
@@ -79,6 +79,7 @@ export default function SignupScreen() {
           ...previous, ...saved, rcNumber: cacNumber ?? previous.rcNumber,
           state: saved.state ?? "", serviceTypes: saved.serviceTypes ?? [],
           businessType: saved.businessType ?? "",
+          contactPersonName: saved.contactPersonName ?? "",
           licenceRelationship: saved.licenceRelationship ?? "", principalName: saved.principalName ?? "",
           principalLicence: saved.principalLicence ?? "",
           partnerType: account.partnerType, email: account.email,

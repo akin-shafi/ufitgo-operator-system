@@ -66,6 +66,7 @@ export type OnboardingFormData = {
   directorName: string
   directorPhone: string
   directorWhatsApp: string
+  contactPersonName: string
   directorNin: string
   description: string
   // Step 4 - Auth Credentials
@@ -102,6 +103,7 @@ export const initialOnboardingData: OnboardingFormData = {
   directorName: "",
   directorPhone: "",
   directorWhatsApp: "",
+  contactPersonName: "",
   directorNin: "",
   description: "",
   email: "",
