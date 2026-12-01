@@ -46,7 +46,7 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
           placeholder="e.g. 08012345678"
         />
         <Input
-          label="WhatsApp Number"
+          label="Contact Person WhatsApp"
           value={data.directorWhatsApp}
           onChange={(e) => update({ directorWhatsApp: e.target.value })}
           placeholder="WhatsApp number"
