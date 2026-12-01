@@ -2,6 +2,7 @@
 import { Input } from "../common/Input"
 import { OnboardingFormData } from "../../api/services/auth.service"
 import { SearchableSelect } from "../common/SearchableSelect"
+import { OnboardingPhoneInput } from "./OnboardingPhoneInput"
 
 interface StepDirectorInfoProps {
   data: OnboardingFormData
@@ -10,6 +11,8 @@ interface StepDirectorInfoProps {
 
 export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
   const isGuide = data.partnerType === "tour-guide"
+  const phonePlaceholder = data.country === "Saudi Arabia" ? "e.g. 0501234567" :
+    data.country === "Nigeria" ? "e.g. 08012345678" : "e.g. +441234567890"
 
   return (
     <div className="space-y-6">
@@ -28,11 +31,12 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
               <SearchableSelect label="Director Title" value={data.directorTitle}
                 onChange={(directorTitle) => update({ directorTitle })}
                 options={["Alhaji", "Hajia", "Mr", "Mrs", "Dr"].map((title) => ({ value: title, label: title }))} />
-              <Input
+              <OnboardingPhoneInput
                 label="Director Phone *"
                 value={data.directorPhone}
-                onChange={(e) => update({ directorPhone: e.target.value })}
-                placeholder="e.g. 08012345678"
+                country={data.country}
+                onChange={(directorPhone) => update({ directorPhone })}
+                placeholder={phonePlaceholder}
               />
               <Input
                 label="Director First Name *"
@@ -59,11 +63,12 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
         )}
 
         {isGuide && (
-          <Input
+          <OnboardingPhoneInput
             label="Phone Number *"
             value={data.directorPhone}
-            onChange={(e) => update({ directorPhone: e.target.value })}
-            placeholder="e.g. 08012345678"
+            country={data.country}
+            onChange={(directorPhone) => update({ directorPhone })}
+            placeholder={phonePlaceholder}
           />
         )}
         <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2 [&>div]:mb-0">
@@ -74,10 +79,11 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
             placeholder="Full name of your contact person"
             maxLength={200}
           />
-          <Input
+          <OnboardingPhoneInput
             label="Contact Person WhatsApp"
             value={data.directorWhatsApp}
-            onChange={(e) => update({ directorWhatsApp: e.target.value })}
+            country={data.country}
+            onChange={(directorWhatsApp) => update({ directorWhatsApp })}
             placeholder="WhatsApp number"
           />
         </div>

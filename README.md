@@ -31,6 +31,12 @@ Deploy the operator API accepting these draft fields before the portal.
 On wider screens, the contact step pairs director title with phone, then first
 name with last name. Fields stack on mobile with consistent control heights and
 grid spacing.
+Phone and WhatsApp inputs reject extra digits with an inline message: Nigerian
+local numbers allow up to 11 digits, Saudi local numbers 10, international
+234/966 numbers 13/12 including country code, and other numbers 15. A leading
+`+` allows international numbers regardless of the business country. Formatting
+is removed on input; older saved values are shown without truncation. Empty or
+short draft numbers remain saveable. The operator API enforces the same limits.
 
 The contact step groups Contact Person Name before Contact Person WhatsApp.
 The name is saved separately from the director's name. The read-only login email
