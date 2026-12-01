@@ -28,6 +28,9 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 Director First Name and Director Last Name are saved separately. Older full
 names are retained and shown for confirmation rather than automatically split.
 Deploy the operator API accepting these draft fields before the portal.
+On wider screens, the contact step pairs director title with phone, then first
+name with last name. Fields stack on mobile with consistent control heights and
+grid spacing.
 
 The contact step groups Contact Person Name before Contact Person WhatsApp.
 The name is saved separately from the director's name. The read-only login email

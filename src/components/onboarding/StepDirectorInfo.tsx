@@ -22,15 +22,18 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
         </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 [&>div]:mb-0">
         {!isGuide && (
-          <>
-            <div>
+            <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2 [&>div]:mb-0">
               <SearchableSelect label="Director Title" value={data.directorTitle}
                 onChange={(directorTitle) => update({ directorTitle })}
                 options={["Alhaji", "Hajia", "Mr", "Mrs", "Dr"].map((title) => ({ value: title, label: title }))} />
-            </div>
-            <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2">
+              <Input
+                label="Director Phone *"
+                value={data.directorPhone}
+                onChange={(e) => update({ directorPhone: e.target.value })}
+                placeholder="e.g. 08012345678"
+              />
               <Input
                 label="Director First Name *"
                 value={data.directorFirstName}
@@ -53,16 +56,17 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
                 </p>
               )}
             </div>
-          </>
         )}
 
-        <Input
-          label={isGuide ? "Phone Number *" : "Director Phone *"}
-          value={data.directorPhone}
-          onChange={(e) => update({ directorPhone: e.target.value })}
-          placeholder="e.g. 08012345678"
-        />
-        <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2">
+        {isGuide && (
+          <Input
+            label="Phone Number *"
+            value={data.directorPhone}
+            onChange={(e) => update({ directorPhone: e.target.value })}
+            placeholder="e.g. 08012345678"
+          />
+        )}
+        <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2 [&>div]:mb-0">
           <Input
             label="Contact Person Name"
             value={data.contactPersonName}

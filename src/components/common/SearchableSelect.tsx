@@ -58,7 +58,7 @@ export function SearchableSelect({
 
   return (
     <div className="relative min-w-0">
-      <label htmlFor={inputId} className="block text-sm font-medium mb-1.5"><FieldLabel label={label} /></label>
+      <label htmlFor={inputId} className="mb-2 block text-sm font-semibold text-fg/75"><FieldLabel label={label} /></label>
       <div className="relative">
         <input id={inputId} role="combobox" aria-autocomplete="list" aria-expanded={expanded}
           aria-controls={listId} aria-activedescendant={expanded && activeOption ? `${listId}-${activeIndex}` : undefined}
@@ -84,7 +84,7 @@ export function SearchableSelect({
               setQuery("")
             }
           }}
-          className="w-full bg-bg border border-border rounded-xl pl-4 pr-10 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all disabled:cursor-not-allowed disabled:opacity-50" />
+          className="input-field pr-10 disabled:cursor-not-allowed disabled:opacity-50" />
         <ChevronDown aria-hidden="true" className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </div>
       {expanded && (
