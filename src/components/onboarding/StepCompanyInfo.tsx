@@ -147,9 +147,11 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
             <Input
               label="Year Established"
               value={data.yearEstablished}
-              onChange={(e) => update({ yearEstablished: e.target.value })}
+              onChange={(e) => update({ yearEstablished: e.target.value.replace(/[^0-9]/g, "") })}
               placeholder="e.g. 2015"
-              type="number"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
             />
             <AddressInput value={data.officeAddress} country={data.country} state={data.state}
               onChange={(officeAddress) => update({ officeAddress })} />

@@ -1,5 +1,6 @@
 // Input.tsx (or src/components/common/Input.tsx)
 import { forwardRef } from "react"
+import { FieldLabel } from "./FieldLabel"
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string
@@ -12,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="mb-4">
         {label && (
           <label className="mb-2 block text-sm font-semibold text-fg/75">
-            {label}
+            <FieldLabel label={label} />
           </label>
         )}
         <input

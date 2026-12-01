@@ -10,6 +10,8 @@ All onboarding dropdowns use the reusable `SearchableSelect` component with
 label filtering, keyboard navigation, selection indicators and disabled states.
 Typing filters options but never saves an arbitrary value. Hajj/Umrah remain
 multi-select checkboxes, and unknown-country regions remain free-text fields.
+Shared input and dropdown labels render trailing required-field asterisks in red.
+Year Established uses a digits-only text input with a mobile numeric keyboard.
 Run `npm run test:onboarding` for DOM-based control and signed-in header tests.
 
 ## Package selling-season classification

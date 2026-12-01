@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { Check, ChevronDown } from "lucide-react"
+import { FieldLabel } from "./FieldLabel"
 
 export type SelectOption = { value: string; label: string }
 
@@ -55,7 +56,7 @@ export function SearchableSelect({
 
   return (
     <div className="relative min-w-0">
-      <label htmlFor={inputId} className="block text-sm font-medium mb-1.5">{label}</label>
+      <label htmlFor={inputId} className="block text-sm font-medium mb-1.5"><FieldLabel label={label} /></label>
       <div className="relative">
         <input id={inputId} role="combobox" aria-autocomplete="list" aria-expanded={expanded}
           aria-controls={listId} aria-activedescendant={expanded && activeOption ? `${listId}-${activeIndex}` : undefined}
