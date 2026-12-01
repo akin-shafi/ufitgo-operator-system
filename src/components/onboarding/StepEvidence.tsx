@@ -104,11 +104,11 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
       <section className="space-y-3">
         <h3 className="font-semibold">Business documents</h3>
         {(isAffiliate || isDirect) && <div className="rounded-xl border border-border bg-bg p-4 text-sm space-y-2">
-          <p className="font-medium">{isAffiliate ? "Affiliation evidence" : "Your licence evidence"}</p>
+          <p className="font-medium">{isAffiliate ? "Documents for your partnership" : "Your licence documents"}</p>
           <p>{isAffiliate
-            ? `Upload the licence for ${data?.principalName || "your licensed principal"} under Licence. Upload your written authorisation or affiliation agreement under Other. It should identify both businesses, the covered Hajj/Umrah services and validity dates.`
-            : "Upload your company's NAHCON licence under Licence, showing the covered services and validity dates."}</p>
-          <p className="text-fg/60">Use your own company's CAC certificate under Business registration. Documents remain pending verification and do not grant approval or publishing access.</p>
+            ? `Upload the licence for ${data?.principalName || "your licensed partner"} under Licence. Under Other, add a letter or agreement confirming your partnership. Please include both company names, the Hajj/Umrah services covered and the dates the authorisation is valid.`
+            : "Upload your company's NAHCON licence under Licence. Please make sure the services covered and validity dates are visible."}</p>
+          <p className="text-fg/60">Upload your own company's CAC certificate under Business registration. We'll review your documents before approval; uploading them does not yet enable publishing.</p>
         </div>}
         <SearchableSelect label="Document type" value={type} onChange={setType}
           options={[{ value: "cac", label: "Business registration (CAC / CR)" }, { value: "license", label: "Licence" },

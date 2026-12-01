@@ -198,12 +198,12 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                 {isNigeria && (
                   <section aria-labelledby="licence-relationship-heading" className="sm:col-span-2 rounded-2xl border border-border bg-bg p-4 sm:p-5 space-y-4">
                     <div>
-                      <h3 id="licence-relationship-heading" className="font-semibold">Licence &amp; affiliation</h3>
-                      <p className="mt-1 text-sm text-fg/60">Tell us whose licence covers your services. Your company registration above must remain your own.</p>
+                      <h3 id="licence-relationship-heading" className="font-semibold">Your licence or licensed partner</h3>
+                      <p className="mt-1 text-sm text-fg/60">Does your business hold its own NAHCON licence, or do you work with a licensed operator?</p>
                     </div>
-                    <SearchableSelect label="Licence relationship *" value={data.licenceRelationship}
-                      options={[{ value: "", label: "Select licence relationship" }, { value: "direct", label: "Direct licence holder" },
-                        { value: "affiliate", label: "Affiliated agent / business" }]}
+                    <SearchableSelect label="How does your business operate? *" value={data.licenceRelationship}
+                      options={[{ value: "", label: "Choose an option" }, { value: "direct", label: "We hold our own NAHCON licence" },
+                        { value: "affiliate", label: "We work with a licensed operator" }]}
                       onChange={(value) => {
                         if (value === "" || value === "direct" || value === "affiliate") update({ licenceRelationship: value })
                       }} />
@@ -212,20 +212,22 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                       onChange={(event) => update({ nahconLicense: event.target.value })} />}
                     {data.licenceRelationship === "affiliate" && <>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Input label="Licensed Principal's Legal Name *" value={data.principalName} maxLength={200}
-                          placeholder="Name on the principal's licence"
+                        <Input label="Licensed Partner's Company Name *" value={data.principalName} maxLength={200}
+                          placeholder="Company name on their licence"
                           onChange={(event) => update({ principalName: event.target.value })} />
-                        <Input label="Principal's NAHCON Licence Number *" value={data.principalLicence} maxLength={200}
-                          placeholder="As shown on the principal's licence"
+                        <Input label="Partner's NAHCON Licence Number *" value={data.principalLicence} maxLength={200}
+                          placeholder="Licence number on their certificate"
                           onChange={(event) => update({ principalLicence: event.target.value })} />
                       </div>
-                      <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-fg/80">
-                        In the documents step, provide the principal's licence and written authorisation covering your selected Hajj and/or Umrah services, including its validity dates.
-                        Affiliation is subject to verification and does not mean your business is independently licensed.
-                      </p>
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-fg/80 space-y-2">
+                        <p>Next, we'll ask you to upload your partner's licence and a letter or agreement confirming you can work with them.
+                          It should show the Hajj and/or Umrah services covered and the dates the authorisation is valid.</p>
+                        <p>We'll review these documents before approving your application. Your business will be identified as an affiliate, not a direct licence holder.
+                          Use your own business details in the registration section above.</p>
+                      </div>
                     </>}
                     {!data.licenceRelationship && <p className="text-sm text-fg/60">
-                      Select a relationship to see the relevant fields. Any previously saved licence details are kept until you update them.
+                      Choose the option that fits your business to continue. Any licence details you've already saved will be kept.
                     </p>}
                   </section>
                 )}
