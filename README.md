@@ -2,6 +2,16 @@
 
 Use `npm run dev` locally and `npm run build` to validate the production bundle.
 
+## Onboarding controls
+
+Signed-in applicants see their email and a Sign out action instead of login
+links. Signing out returns to login; save draft changes before leaving.
+All onboarding dropdowns use the reusable `SearchableSelect` component with
+label filtering, keyboard navigation, selection indicators and disabled states.
+Typing filters options but never saves an arbitrary value. Hajj/Umrah remain
+multi-select checkboxes, and unknown-country regions remain free-text fields.
+Run `npm run test:onboarding` for DOM-based control and signed-in header tests.
+
 ## Package selling-season classification
 
 The real create/edit package form separates package type, service level and

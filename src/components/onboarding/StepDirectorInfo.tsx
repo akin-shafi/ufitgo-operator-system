@@ -1,6 +1,7 @@
 // src/components/onboarding/StepDirectorInfo.tsx
 import { Input } from "../common/Input"
 import { OnboardingFormData } from "../../api/services/auth.service"
+import { SearchableSelect } from "../common/SearchableSelect"
 
 interface StepDirectorInfoProps {
   data: OnboardingFormData
@@ -25,18 +26,9 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
         {!isGuide && (
           <>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Director Title</label>
-              <select
-                value={data.directorTitle}
-                onChange={(e) => update({ directorTitle: e.target.value })}
-                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-              >
-                <option value="Alhaji">Alhaji</option>
-                <option value="Hajia">Hajia</option>
-                <option value="Mr">Mr</option>
-                <option value="Mrs">Mrs</option>
-                <option value="Dr">Dr</option>
-              </select>
+              <SearchableSelect label="Director Title" value={data.directorTitle}
+                onChange={(directorTitle) => update({ directorTitle })}
+                options={["Alhaji", "Hajia", "Mr", "Mrs", "Dr"].map((title) => ({ value: title, label: title }))} />
             </div>
             <Input
               label="Director Full Name *"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { onboardingService } from "../../api/services/auth.service"
 import { Input } from "../common/Input"
+import { SearchableSelect } from "../common/SearchableSelect"
 
 type Document = { id: string; type: string; uploadedAt: string }
 type Candidate = { bankCode: string; accountNumber: string; accountName: string; status: string }
@@ -100,12 +101,10 @@ export function StepEvidence() {
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
       <section className="space-y-3">
         <h3 className="font-semibold">Business documents</h3>
-        <label className="block text-sm">Document type
-          <select value={type} onChange={(event) => setType(event.target.value)} className="block w-full rounded border p-2 mt-1">
-            <option value="cac">Business registration (CAC / CR)</option><option value="license">Licence</option>
-            <option value="insurance">Insurance</option><option value="id_card">Identity document</option><option value="other">Other</option>
-          </select>
-        </label>
+        <SearchableSelect label="Document type" value={type} onChange={setType}
+          options={[{ value: "cac", label: "Business registration (CAC / CR)" }, { value: "license", label: "Licence" },
+            { value: "insurance", label: "Insurance" }, { value: "id_card", label: "Identity document" },
+            { value: "other", label: "Other" }]} />
         <label className="block text-sm">PDF, JPEG or PNG; maximum 5 MB
           <input key={fileInputKey} type="file" accept=".pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="block mt-1" />
         </label>
@@ -117,11 +116,8 @@ export function StepEvidence() {
         <h3 className="font-semibold">Nigerian settlement account</h3>
         <p className="text-sm text-gray-600">The account name must match the legal business name. Bank resolution is not approval.</p>
         {candidate && <p className="text-sm">Current: {candidate.accountName} · {candidate.bankCode} · ••••••{candidate.accountNumber.slice(-4)} · {candidate.status.replaceAll("_", " ")}</p>}
-        <label className="block text-sm">Bank
-          <select value={bankCode} disabled={loading || !banks.length} onChange={(event) => setBankCode(event.target.value)} className="block w-full rounded border p-2 mt-1">
-            <option value="">Select a bank</option>{banks.map((bank) => <option key={bank.code} value={bank.code}>{bank.name}</option>)}
-          </select>
-        </label>
+        <SearchableSelect label="Bank" value={bankCode} disabled={loading || !banks.length} onChange={setBankCode}
+          options={[{ value: "", label: "Select a bank" }, ...banks.map((bank) => ({ value: bank.code, label: bank.name }))]} />
         {bankError && <p role="alert" className="text-sm text-red-700">{bankError} <button type="button" className="underline" onClick={() => setBankRetry((n) => n + 1)}>Retry</button></p>}
         <Input label="Account number" value={accountNumber} disabled={loading} onChange={(event) => setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="numeric" maxLength={10} />
         {previewLoading && <p role="status" className="text-sm">Checking account name...</p>}

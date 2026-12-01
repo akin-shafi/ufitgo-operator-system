@@ -2,6 +2,7 @@
 import { Input } from "../common/Input"
 import { OnboardingFormData } from "../../api/services/auth.service"
 import { AddressInput } from "./AddressInput"
+import { SearchableSelect } from "../common/SearchableSelect"
 
 interface StepCompanyInfoProps {
   data: OnboardingFormData
@@ -49,19 +50,11 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Country */}
         <div>
-          <label htmlFor="onboarding-country" className="block text-sm font-medium mb-1.5">
-            Country of Operation <span className="text-red-500">*</span>
-          </label>
-          <select
+          <SearchableSelect label="Country of Operation *"
             id="onboarding-country"
             value={data.country}
-            onChange={(e) => update({ country: e.target.value, state: "" })}
-            className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-          >
-            <option value="Nigeria">Nigeria</option>
-            <option value="Saudi Arabia">Saudi Arabia</option>
-            <option value="Other">Other</option>
-          </select>
+            onChange={(country) => update({ country, state: "" })}
+            options={["Nigeria", "Saudi Arabia", "Other"].map((country) => ({ value: country, label: country }))} />
         </div>
         <div>
           {data.country === "Other" ? (
@@ -71,14 +64,10 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                 className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all" />
             </>
           ) : (
-            <>
-              <label htmlFor="onboarding-state" className="block text-sm font-medium mb-1.5">State / Region</label>
-              <select id="onboarding-state" value={data.state} onChange={(e) => update({ state: e.target.value })}
-                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all">
-                <option value="">Select state or region</option>
-                {(isSaudi ? SAUDI_REGIONS : NIGERIAN_STATES).map((state) => <option key={state} value={state}>{state}</option>)}
-              </select>
-            </>
+            <SearchableSelect label="State / Region" id="onboarding-state" value={data.state}
+              placeholder="Select state or region" onChange={(state) => update({ state })}
+              options={[{ value: "", label: "Select state or region" },
+                ...(isSaudi ? SAUDI_REGIONS : NIGERIAN_STATES).map((state) => ({ value: state, label: state }))]} />
           )}
         </div>
 
@@ -109,17 +98,10 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Years of Experience</label>
-              <select
-                value={data.guideExperience}
-                onChange={(e) => update({ guideExperience: e.target.value })}
-                className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-              >
-                <option value="">Select range</option>
-                <option value="0-2">0 - 2 years</option>
-                <option value="3-5">3 - 5 years</option>
-                <option value="5+">5+ years</option>
-              </select>
+              <SearchableSelect label="Years of Experience" value={data.guideExperience}
+                onChange={(guideExperience) => update({ guideExperience })}
+                options={[{ value: "", label: "Select range" }, { value: "0-2", label: "0 - 2 years" },
+                  { value: "3-5", label: "3 - 5 years" }, { value: "5+", label: "5+ years" }]} />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-sm font-medium mb-2">Areas of Expertise</label>
@@ -197,17 +179,10 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                   />
                 )}
                 <div>
-                  <label className="block text-sm font-medium mb-1.5">Pilgrims Per Year (Capacity)</label>
-                  <select
-                    value={data.capacity}
-                    onChange={(e) => update({ capacity: e.target.value })}
-                    className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-                  >
-                    <option value="">Select range</option>
-                    <option value="1-50">1 - 50</option>
-                    <option value="50-200">50 - 200</option>
-                    <option value="200+">200+</option>
-                  </select>
+                  <SearchableSelect label="Pilgrims Per Year (Capacity)" value={data.capacity}
+                    onChange={(capacity) => update({ capacity })}
+                    options={[{ value: "", label: "Select range" }, { value: "1-50", label: "1 - 50" },
+                      { value: "50-200", label: "50 - 200" }, { value: "200+", label: "200+" }]} />
                 </div>
               </>
             )}
@@ -222,17 +197,10 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                   placeholder="e.g. NURTW/001"
                 />
                 <div>
-                  <label className="block text-sm font-medium mb-1.5">Fleet Size</label>
-                  <select
-                    value={data.fleetSize}
-                    onChange={(e) => update({ fleetSize: e.target.value })}
-                    className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-                  >
-                    <option value="">Select size</option>
-                    <option value="1-5">1 - 5 Vehicles</option>
-                    <option value="6-20">6 - 20 Vehicles</option>
-                    <option value="20+">20+ Vehicles</option>
-                  </select>
+                  <SearchableSelect label="Fleet Size" value={data.fleetSize}
+                    onChange={(fleetSize) => update({ fleetSize })}
+                    options={[{ value: "", label: "Select size" }, { value: "1-5", label: "1 - 5 Vehicles" },
+                      { value: "6-20", label: "6 - 20 Vehicles" }, { value: "20+", label: "20+ Vehicles" }]} />
                 </div>
               </>
             )}

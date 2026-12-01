@@ -1,6 +1,8 @@
 // src/components/onboarding/OnboardingLayout.tsx
-import { CheckCircle, CheckCircle2, ArrowLeft } from "lucide-react"
+import { useState } from "react"
+import { CheckCircle, CheckCircle2, ArrowLeft, UserCircle, LogOut } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useAuth } from "../../context/AuthContext"
 
 const STEP_LABELS = ["Partner Type", "Account", "Verify Email", "Company Info", "Contact Info", "Evidence"]
 
@@ -26,6 +28,18 @@ export function OnboardingLayout({
   isSubmit = false,
 }: OnboardingLayoutProps) {
   const navigate = useNavigate()
+  const { operator, loading: authLoading, logout } = useAuth()
+  const [signingOut, setSigningOut] = useState(false)
+
+  const signOut = async () => {
+    setSigningOut(true)
+    try {
+      await logout()
+      navigate("/login", { replace: true })
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row bg-white">
@@ -89,21 +103,37 @@ export function OnboardingLayout({
       {/* Right Column: The Form */}
       <div className="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:px-20 xl:px-32">
         <div className="mb-8">
-          <button
+          {operator ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <UserCircle aria-hidden="true" className="h-8 w-8 shrink-0 text-primary" />
+                <div className="min-w-0">
+                  <p className="text-xs text-gray-500">Signed in as</p>
+                  <p className="break-all text-sm font-medium text-gray-900">{operator.email}</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => void signOut()} disabled={signingOut}
+                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50">
+                <LogOut aria-hidden="true" className="h-4 w-4" />
+                {signingOut ? "Signing out..." : "Sign out"}
+              </button>
+            </div>
+          ) : !authLoading && <button
+            type="button"
             onClick={() => navigate("/login")}
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-zinc-50 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Login
-          </button>
+          </button>}
         </div>
 
         <div className="mx-auto w-full max-w-2xl">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Create Operator Account</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{operator ? "Complete Your Application" : "Create Operator Account"}</h1>
             <p className="text-sm text-gray-500 mt-2">
-              Join UfitGo to manage Hajj & Umrah services
+              {operator ? "Continue your operator application. Your saved details are kept for your next visit." : "Join UfitGo to manage Hajj & Umrah services"}
             </p>
           </div>
 
@@ -168,12 +198,12 @@ export function OnboardingLayout({
             </div>
           )}
 
-          <p className="text-center text-sm mt-6 text-gray-500">
+          {!operator && !authLoading && <p className="text-center text-sm mt-6 text-gray-500">
             Already have an account?{" "}
             <a href="/login" className="text-primary font-medium hover:underline">
               Sign in
             </a>
-          </p>
+          </p>}
         </div>
       </div>
     </div>
