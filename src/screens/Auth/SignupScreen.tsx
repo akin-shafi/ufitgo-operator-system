@@ -13,7 +13,7 @@ import { StepEvidence } from "../../components/onboarding/StepEvidence"
 import { onboardingService, initialOnboardingData, type OnboardingFormData } from "../../api/services/auth.service"
 
 type Draft = {
-  companyName: string; tradingName: string; country: string; state: string; serviceTypes: ("hajj" | "umrah")[]; officeAddress: string; cacNumber: string
+  companyName: string; tradingName: string; country: string; businessType: string; state: string; serviceTypes: ("hajj" | "umrah")[]; officeAddress: string; cacNumber: string
   yearEstablished: string; nahconLicense: string; capacity: string; transportReg: string; fleetSize: string
   telecomPermit: string; supportedNetworks: string; guideLanguages: string; guideExperience: string
   guideExpertise: string[]; directorTitle: string; directorName: string; directorPhone: string
@@ -21,10 +21,10 @@ type Draft = {
 }
 
 function draftFromForm(data: OnboardingFormData): Draft {
-  const { companyName, tradingName, country, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
+  const { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
     transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
     guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description } = data
-  return { companyName, tradingName, country, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
+  return { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
     nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
     guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description }
 }
@@ -75,6 +75,7 @@ export default function SignupScreen() {
         setFormData((previous) => ({
           ...previous, ...saved, rcNumber: cacNumber ?? previous.rcNumber,
           state: saved.state ?? "", serviceTypes: saved.serviceTypes ?? [],
+          businessType: saved.businessType ?? "",
           partnerType: account.partnerType, email: account.email,
           directorPhone: saved.directorPhone ?? searchParams.get("wa_phone") ?? previous.directorPhone,
           password: "", confirmPassword: "",

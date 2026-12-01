@@ -2,6 +2,27 @@
 
 Use `npm run dev` locally and `npm run build` to validate the production bundle.
 
+## Browser session timeout
+
+The portal requests a server-backed browser session when logging in or creating
+an onboarding account. Deploy the operator API and its
+`AddOperatorBrowserSessions1796400000000` migration before this portal version.
+Existing portal logins without session metadata require signing in again.
+
+Sessions expire after 15 minutes of inactivity, with a warning during the final
+minute. Once warned, only Extend Session renews the session; mouse movement and
+other incidental events do not dismiss it. Activity is reported at most once per
+30 seconds; the server's deadline is authoritative, so the warning can start up
+to 30 seconds earlier than the last local interaction would suggest.
+Timers use persisted wall-clock deadlines, checked on focus, visibility changes
+and across tabs. Refreshing or reopening does not reset them. Background API
+requests do not extend a session. Logout clears local credentials immediately
+and attempts server revocation; if the network is unavailable, the server
+session expires at its existing deadline. All sessions have a seven-day absolute
+maximum. Unsaved form edits are not auto-saved on expiry.
+
+Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
+
 ## Onboarding controls
 
 Signed-in applicants see their email and a Sign out action instead of login
@@ -12,6 +33,13 @@ Typing filters options but never saves an arbitrary value. Hajj/Umrah remain
 multi-select checkboxes, and unknown-country regions remain free-text fields.
 Shared input and dropdown labels render trailing required-field asterisks in red.
 Year Established uses a digits-only text input with a mobile numeric keyboard.
+Nigerian business applicants select a Business Type and enter only the numeric
+part of their CAC registration number (no RC/BN prefix). Leading zeros are kept.
+Business Type is saved in the resumable draft, with no default inferred for old
+drafts. Unchanged legacy prefixed numbers remain saveable; editing the number
+uses the new digits-only format. Saudi and other-country registration inputs
+retain their previous behavior. Deploy the updated operator API before the
+portal; this draft-field addition requires no database migration.
 Run `npm run test:onboarding` for DOM-based control and signed-in header tests.
 
 ## Package selling-season classification

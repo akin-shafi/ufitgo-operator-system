@@ -22,9 +22,17 @@ const EXPERTISE_OPTIONS = [
 
 const NIGERIAN_STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Federal Capital Territory", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"]
 const SAUDI_REGIONS = ["Riyadh", "Makkah", "Madinah", "Eastern Province", "Asir", "Al Bahah", "Al Jawf", "Al Qassim", "Hail", "Jazan", "Najran", "Northern Borders", "Tabuk"]
+const BUSINESS_TYPES = [
+  { value: "business-name", label: "Business Name" },
+  { value: "limited-liability-company", label: "Limited Liability Company" },
+  { value: "incorporated-trustees", label: "Incorporated Trustees" },
+  { value: "limited-liability-partnership", label: "Limited Liability Partnership" },
+  { value: "limited-partnership", label: "Limited Partnership" },
+]
 
 export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
   const isSaudi = data.country === "Saudi Arabia"
+  const isNigeria = data.country === "Nigeria"
   const isGuide = data.partnerType === "tour-guide"
 
   const toggleExpertise = (option: string) => {
@@ -125,12 +133,27 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
           </>
         ) : (
           <>
-           <Input
-              label={isSaudi ? "Commercial Registration (CR) Number *" : "RC Number (CAC) *"}
+            {isNigeria && <SearchableSelect label="Business Type *" value={data.businessType}
+              onChange={(businessType) => update({ businessType })}
+              options={[{ value: "", label: "Select business type" }, ...BUSINESS_TYPES]} />}
+            <div>
+              <Input
+              label={isSaudi ? "Commercial Registration (CR) Number *" : "Registration Number *"}
               value={data.rcNumber}
-              onChange={(e) => update({ rcNumber: e.target.value })}
-              placeholder={isSaudi ? "e.g. 1010123456" : "e.g. RC123456"}
-            />
+              onChange={(e) => update({ rcNumber: isNigeria ? e.target.value.replace(/[^0-9]/g, "") : e.target.value })}
+              placeholder={isSaudi ? "e.g. 1010123456" : "e.g. 1234567"}
+              type="text"
+              inputMode={isNigeria ? "numeric" : undefined}
+              pattern={isNigeria ? "[0-9]*" : undefined}
+              maxLength={200}
+              aria-describedby={isNigeria ? "registration-number-help" : undefined}
+              />
+              {isNigeria && <p id="registration-number-help" className="text-sm text-fg/60">
+                Enter digits only, without RC, BN or another prefix. Select the business type shown on your CAC certificate.
+                {data.rcNumber && !/^[0-9]+$/.test(data.rcNumber) &&
+                  " Your saved number uses the previous format. Enter digits only when updating it."}
+              </p>}
+            </div>
             <Input
               label={`Company Name *`}
               value={data.companyName}

@@ -76,6 +76,8 @@ function LoginScreen() {
             </div>
             <h1 className="text-3xl font-bold text-[#1a2e22]">Sign In</h1>
             <p className="text-sm text-[#1a2e22]/60 mt-2">Welcome back! Please enter your details to continue.</p>
+            {new URLSearchParams(location.search).get("reason") === "inactivity" &&
+              <p role="status" className="mt-3 text-sm text-[#1a2e22]">Your session expired. Sign in again to continue. Only saved changes have been kept.</p>}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

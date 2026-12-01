@@ -41,8 +41,8 @@ function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <SessionTimeoutManager />
         <BrowserRouter>
+          <SessionTimeoutManager />
           <Routes>
 
             {/* ===================== */}

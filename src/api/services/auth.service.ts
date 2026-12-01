@@ -4,17 +4,19 @@ import { ENDPOINTS } from "../endpoints.js"
 
 export const authService = {
   login: async (email: string, password: string) => {
-    const response = await apiClient.post(ENDPOINTS.AUTH.LOGIN, { email, password })
+    const response = await apiClient.post(ENDPOINTS.AUTH.LOGIN, { email, password, browserSession: true })
     return response
   },
 
-  logout: async () => {
+  logout: async (token?: string) => {
     try {
-      await apiClient.post(ENDPOINTS.AUTH.LOGOUT)
+      await apiClient.post(ENDPOINTS.AUTH.LOGOUT, undefined, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
     } catch (error) {
       console.error("Logout error:", error)
     }
   },
+
+  sessionActivity: () => apiClient.post("/operator/auth/session/activity"),
 
   getProfile: async () => {
     return await apiClient.get(ENDPOINTS.AUTH.PROFILE)
@@ -35,6 +37,7 @@ export type OnboardingFormData = {
   partnerType: "tour-operator"| "transport" | "sim-seller" | "tour-guide" | ""
   // Step 2 - Company Info
   country: string
+  businessType: string
   state: string
   serviceTypes: ("hajj" | "umrah")[]
   companyName: string
@@ -72,6 +75,7 @@ export type OnboardingFormData = {
 export const initialOnboardingData: OnboardingFormData = {
   partnerType: "",
   country: "Nigeria",
+  businessType: "",
   state: "",
   serviceTypes: [],
   companyName: "",
@@ -102,7 +106,7 @@ export const initialOnboardingData: OnboardingFormData = {
 
 export const onboardingService = {
   createAccount: (email: string, password: string, partnerType: OnboardingFormData["partnerType"]) =>
-    apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType }),
+    apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType, browserSession: true }),
 
   sendEmailCode: () => apiClient.post("/operator/onboarding/account/email-code"),
 

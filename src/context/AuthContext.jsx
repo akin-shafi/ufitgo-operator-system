@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from "react"
 import { authService } from "../api/services/auth.service"
+import { clearSession, readSession, saveSession, sessionDeadline } from "../utils/browserSession"
 
 const AuthContext = createContext(null)
 
@@ -19,14 +20,16 @@ export const AuthProvider = ({ children }) => {
         const token = localStorage.getItem(TOKEN_KEY)
         const storedOperator = localStorage.getItem(OPERATOR_KEY)
 
-        if (token && storedOperator) {
+        const session = readSession()
+        if (token && storedOperator && session && sessionDeadline(session) > Date.now()) {
           const operatorData = JSON.parse(storedOperator)
           setOperator(operatorData)
+        } else {
+          clearSession()
         }
       } catch (error) {
         console.error("Error restoring auth:", error)
-        localStorage.removeItem(TOKEN_KEY)
-        localStorage.removeItem(OPERATOR_KEY)
+        clearSession()
       } finally {
         setLoading(false)
       }
@@ -38,6 +41,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const response = await authService.login(email, password)
+      saveSession(response)
 
       // Save token and operator to localStorage
       if (response.access_token) {
@@ -57,15 +61,13 @@ export const AuthProvider = ({ children }) => {
   }
 
   const logout = async () => {
+    const token = localStorage.getItem(TOKEN_KEY)
+    clearSession()
+    setOperator(null)
     try {
-      await authService.logout()
+      if (token) await authService.logout(token)
     } catch (error) {
       console.error("Logout error:", error)
-    } finally {
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem(OPERATOR_KEY)
-      localStorage.removeItem(LOGIN_TIME_KEY)
-      setOperator(null)
     }
   }
 
@@ -76,6 +78,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   const startSession = (response) => {
+    saveSession(response)
     localStorage.setItem(TOKEN_KEY, response.access_token)
     localStorage.setItem(LOGIN_TIME_KEY, Date.now().toString())
     localStorage.setItem(OPERATOR_KEY, JSON.stringify(response.operator))

@@ -1,5 +1,6 @@
 // src/client.js
 import axios from "axios"
+import { clearSession, readSession, sessionDeadline } from "../utils/browserSession"
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
 
@@ -14,8 +15,16 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("auth_token")
+    const isPublicAuth = config.url?.includes("/auth/login") || config.url === "/operator/onboarding/account" ||
+      config.url?.includes("/auth/logout")
+    const session = readSession()
+    if (token && !isPublicAuth && (!session || sessionDeadline(session) <= Date.now())) {
+      clearSession()
+      window.dispatchEvent(new window.Event("operator-session-expired"))
+      return Promise.reject(new Error("Session expired. Please sign in again."))
+    }
 
-    if (token) {
+    if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
@@ -33,16 +42,13 @@ apiClient.interceptors.response.use(
     const status = error.response?.status
     const url = error.response?.config?.url
 
-    if (status === 401 && !url?.includes("/auth/login")) {
-      // Give 2 second grace period after login to prevent race conditions
-      const loginTime = localStorage.getItem("login_time")
-      const now = Date.now()
-
-      if (!loginTime || now - Number.parseInt(loginTime) > 2000) {
+    if (status === 401 && !url?.includes("/auth/login") && !url?.includes("/auth/logout")) {
+      const currentToken = localStorage.getItem("auth_token")
+      const requestToken = error.response?.config?.headers?.Authorization
+      if (currentToken && requestToken === `Bearer ${currentToken}`) {
         console.warn("[v0] Session expired, redirecting to login")
-        localStorage.removeItem("auth_token")
-        localStorage.removeItem("operator")
-        localStorage.removeItem("login_time")
+        clearSession()
+        window.dispatchEvent(new window.Event("operator-session-expired"))
 
         if (window.location.pathname !== "/login") {
           const returnTo = `${window.location.pathname}${window.location.search}`
