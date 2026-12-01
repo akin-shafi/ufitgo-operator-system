@@ -24,6 +24,10 @@ export const packagesService = {
     const res = await apiClient.put(ENDPOINTS.PACKAGES.UPDATE(id), data)
     return res.data
   },
+  submitForReview: async (id) => {
+    const res = await apiClient.post(`/operator/packages/${id}/submit-review`)
+    return res.data
+  },
 
   delete: async (id) => {
     const res = await apiClient.delete(ENDPOINTS.PACKAGES.DELETE(id))
@@ -51,5 +55,13 @@ export const packagesService = {
   suggest: async (data) => {
     const res = await apiClient.post(ENDPOINTS.PACKAGES.SUGGEST, data);
     return res.data;
+  },
+  getTemplates: async () => {
+    const res = await apiClient.get("/operator/settings/public/PACKAGE_TEMPLATES_V1")
+    return res.value
+  },
+  getPublishedPolicies: async () => {
+    const res = await apiClient.get("/operator/policies/published")
+    return res.data
   },
 }

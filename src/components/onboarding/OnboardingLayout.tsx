@@ -2,7 +2,7 @@
 import { CheckCircle, CheckCircle2, ArrowLeft } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-const STEP_LABELS = ["Partner Type", "Company Info", "Contact Info", "Account", "Documents", "Review"]
+const STEP_LABELS = ["Partner Type", "Account", "Verify Email", "Company Info", "Contact Info", "Evidence"]
 
 interface OnboardingLayoutProps {
   currentStep: number
@@ -161,7 +161,7 @@ export function OnboardingLayout({
                     hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading
-                    ? "Creating..."
+                    ? "Please wait..."
                     : nextLabel || "Continue"}
                 </button>
               )}

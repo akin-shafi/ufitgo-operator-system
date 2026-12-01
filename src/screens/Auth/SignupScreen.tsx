@@ -1,192 +1,187 @@
-// SignupScreen.tsx
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-
+import { useCallback, useEffect, useState } from "react"
+import { useSearchParams } from "react-router-dom"
+import { useAuth } from "../../context/AuthContext"
+import { Input } from "../../components/common/Input"
 import { OnboardingLayout } from "../../components/onboarding/OnboardingLayout"
 import { StepPartnerType } from "../../components/onboarding/StepPartnerType"
 import { StepCompanyInfo } from "../../components/onboarding/StepCompanyInfo"
 import { StepDirectorInfo } from "../../components/onboarding/StepDirectorInfo"
 import { StepAuthCredentials } from "../../components/onboarding/StepAuthCredentials"
-import { StepDocuments } from "../../components/onboarding/StepDocuments"
-import { StepReview } from "../../components/onboarding/StepReview"
-import {
-  onboardingService,
-  initialOnboardingData,
-  type OnboardingFormData,
-} from "../../api/services/auth.service"
+import { StepEvidence } from "../../components/onboarding/StepEvidence"
+import { onboardingService, initialOnboardingData, type OnboardingFormData } from "../../api/services/auth.service"
 
-const STEPS = ["Partner Type", "Company Info", "Contact Info", "Account", "Documents", "Review"]
+type Draft = {
+  companyName: string; tradingName: string; country: string; officeAddress: string; cacNumber: string
+  yearEstablished: string; nahconLicense: string; capacity: string; transportReg: string; fleetSize: string
+  telecomPermit: string; supportedNetworks: string; guideLanguages: string; guideExperience: string
+  guideExpertise: string[]; directorTitle: string; directorName: string; directorPhone: string
+  directorWhatsApp: string; description: string
+}
+
+function draftFromForm(data: OnboardingFormData): Draft {
+  const { companyName, tradingName, country, officeAddress, yearEstablished, nahconLicense, capacity,
+    transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
+    guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description } = data
+  return { companyName, tradingName, country, officeAddress, cacNumber: data.rcNumber, yearEstablished,
+    nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
+    guideExperience, guideExpertise, directorTitle, directorName, directorPhone, directorWhatsApp, description }
+}
+
+function message(error: unknown): string {
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const text = error.message
+    if (typeof text === "string") return text
+    if (Array.isArray(text)) return text.join(", ")
+  }
+  return "Something went wrong. Please try again."
+}
 
 export default function SignupScreen() {
-  const navigate = useNavigate()
+  const { operator, loading: authLoading, startSession, updateOperator, logout } = useAuth()
   const [searchParams] = useSearchParams()
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const [isFromWhatsApp, setIsFromWhatsApp] = useState(false)
-  const [waPhone, setWaPhone] = useState<string | null>(null)
-  const [agreed, setAgreed] = useState(false)
-
+  const [restoring, setRestoring] = useState(false)
+  const [restoreFailed, setRestoreFailed] = useState(false)
+  const [restoreAttempt, setRestoreAttempt] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [code, setCode] = useState("")
+  const [version, setVersion] = useState<number | null>(null)
   const [formData, setFormData] = useState<OnboardingFormData>(initialOnboardingData)
 
   const updateForm = useCallback((fields: Partial<OnboardingFormData>) => {
-    setFormData((prev) => ({ ...prev, ...fields }))
+    setFormData((previous) => ({ ...previous, ...fields }))
+    setNotice(null)
   }, [])
 
-  // Detect WhatsApp origin
   useEffect(() => {
-    const source = searchParams.get("source")
-    let phoneFromQuery = searchParams.get("wa_phone")
-
-    if (source === "whatsapp" && phoneFromQuery) {
-      if (!phoneFromQuery.startsWith("+")) {
-        phoneFromQuery = "+" + phoneFromQuery
+    if (!operator?.onboardingRestricted) return
+    let active = true
+    setRestoring(true)
+    setRestoreFailed(false)
+    const restore = async () => {
+      try {
+        const account = await onboardingService.currentAccount()
+        if (!active) return
+        updateOperator(account)
+        let draft: { draft: Partial<Draft>; version: number } | null = null
+        if (account.onboardingEmailVerified) draft = await onboardingService.getDraft()
+        if (!active) return
+        const { cacNumber, ...saved } = draft?.draft || {}
+        setVersion(draft?.version ?? null)
+        setFormData((previous) => ({
+          ...previous, ...saved, rcNumber: cacNumber ?? previous.rcNumber,
+          partnerType: account.partnerType, email: account.email,
+          directorPhone: saved.directorPhone ?? searchParams.get("wa_phone") ?? previous.directorPhone,
+          password: "", confirmPassword: "",
+        }))
+        setStep(account.onboardingEmailVerified ? 3 : 2)
+      } catch (err) {
+        if (active) {
+          setRestoreFailed(true)
+          setError(message(err))
+        }
+      } finally {
+        if (active) setRestoring(false)
       }
-      setIsFromWhatsApp(true)
-      setWaPhone(phoneFromQuery)
-      setFormData((prev) => ({ ...prev, phone: phoneFromQuery }))
     }
-  }, [searchParams])
+    void restore()
+    return () => { active = false }
+  }, [operator?.id, restoreAttempt])
 
-  // Prevent Enter key on early steps
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && step < STEPS.length - 1) {
-        e.preventDefault()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [step])
+  const saveDraft = async () => {
+    const result = await onboardingService.saveDraft(version, draftFromForm(formData))
+    setVersion(result.version)
+    setNotice("Draft saved. You can sign in later to continue.")
+  }
 
-  const safeTrim = (val: string | undefined) => (val ?? "").trim()
-
-  const validateStep = (): { valid: boolean; error?: string } => {
+  const next = async () => {
+    setError(null)
+    setNotice(null)
     if (step === 0) {
-      if (!formData.partnerType) return { valid: false, error: "Please select a partner type" }
+      if (!formData.partnerType) return setError("Please select a partner type.")
+      return setStep(1)
     }
-
-    if (step === 1) {
-      if (!safeTrim(formData.companyName)) return { valid: false, error: "Company name is required" }
-      if (formData.partnerType !== "tour-guide" && !safeTrim(formData.rcNumber)) {
-        return { valid: false, error: "RC / CAC number is required" }
-      }
-      if (!safeTrim(formData.officeAddress)) return { valid: false, error: "Office address is required" }
-      if (formData.partnerType === "tour-operator" && formData.country === "Nigeria" && !safeTrim(formData.nahconLicense)) {
-        return { valid: false, error: "NAHCON license number is required for Tour Operators in Nigeria" }
-      }
-    }
-
-    if (step === 2) {
-      if (!safeTrim(formData.directorPhone)) return { valid: false, error: "Phone number is required" }
-      if (formData.partnerType !== "tour-guide" && !safeTrim(formData.directorName)) {
-        return { valid: false, error: "Director name is required" }
-      }
-      if (!safeTrim(formData.email)) return { valid: false, error: "Email is required" }
-    }
-
-    if (step === 3) {
-      const email = safeTrim(formData.email)
-      if (!email) return { valid: false, error: "Email is required" }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { valid: false, error: "Invalid email address" }
-
-      const phone = safeTrim(formData.phone)
-      if (!phone) return { valid: false, error: "Phone number is required" }
-
-      const pw = safeTrim(formData.password)
-      if (!pw || pw.length < 8) return { valid: false, error: "Password must be at least 8 characters" }
-      if (pw !== safeTrim(formData.confirmPassword)) return { valid: false, error: "Passwords do not match" }
-    }
-
-    return { valid: true }
-  }
-
-  const next = () => {
-    setFormError(null)
-    const { valid, error } = validateStep()
-    if (!valid) {
-      setFormError(error || "Please fill all required fields correctly")
-      return
-    }
-    if (step < STEPS.length - 1) setStep((s) => s + 1)
-  }
-
-  const prev = () => {
-    setFormError(null)
-    setStep((s) => Math.max(s - 1, 0))
-  }
-
-  const handleSubmit = async () => {
-    if (step !== STEPS.length - 1) return
-    if (!agreed) {
-      setFormError("You must agree to the terms before submitting")
-      return
-    }
-
-    setFormError(null)
     setLoading(true)
     try {
-      await onboardingService.register(formData, {
-        source: isFromWhatsApp ? "whatsapp" : "web",
-        waPhone: waPhone ?? undefined,
-      })
-      navigate("/signup-success")
-    } catch (err: any) {
-      setFormError(err || "Registration failed. Please try again.")
+      if (step === 1) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) throw new Error("Enter a valid email address.")
+        if (formData.password.length < 8 || new TextEncoder().encode(formData.password).length > 72) {
+          throw new Error("Password must be at least 8 characters and at most 72 UTF-8 bytes.")
+        }
+        if (formData.password !== formData.confirmPassword) throw new Error("Passwords do not match.")
+        const result = await onboardingService.createAccount(formData.email, formData.password, formData.partnerType)
+        startSession(result)
+        setFormData((previous) => ({ ...previous, password: "", confirmPassword: "" }))
+        setStep(2)
+        setNotice("We sent a verification code to your email.")
+      } else if (step === 2) {
+        await onboardingService.verifyEmail(code)
+        updateOperator({ onboardingEmailVerified: true })
+        setCode("")
+        setStep(3)
+      } else {
+        await saveDraft()
+        if (step === 3) setStep(4)
+        else if (step === 4) setStep(5)
+      }
+    } catch (err) {
+      setError(message(err))
     } finally {
       setLoading(false)
     }
   }
 
+  const resend = async () => {
+    setLoading(true)
+    setError(null)
+    setNotice(null)
+    try {
+      await onboardingService.sendEmailCode()
+      setNotice("A new verification code was sent.")
+    } catch (err) {
+      setError(message(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const back = step === 1 ? () => setStep(0) : step === 4 ? () => setStep(3) : step === 5 ? () => setStep(4) : undefined
   return (
-    <OnboardingLayout
-      currentStep={step}
-      onBack={step > 0 ? prev : undefined}
-      onNext={step < STEPS.length - 1 ? next : handleSubmit}
-      nextLabel={step === STEPS.length - 1 ? "Submit Application" : undefined}
-      nextDisabled={step === STEPS.length - 1 ? !agreed : false}
-      loading={loading}
-      isSubmit={step === STEPS.length - 1}
-    >
-      {formError && (
-        <p className="text-red-600 text-sm text-center bg-red-50 border border-red-200 rounded-lg p-3">
-          {formError}
-        </p>
+    <OnboardingLayout currentStep={step} onBack={back} onNext={step === 5 ? undefined : next}
+      nextLabel={step === 1 ? "Create account" : step === 2 ? "Verify email" : step === 4 ? "Save and continue" : "Continue"}
+      nextDisabled={authLoading || restoring || restoreFailed || (operator && !operator.onboardingRestricted)}
+      loading={loading || restoring}>
+      {error && <p role="alert" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
+      {notice && <p role="status" className="text-green-700 text-sm bg-green-50 border border-green-200 rounded-lg p-3">{notice}</p>}
+      {restoreFailed && (
+        <p>We could not load your onboarding account. <button type="button" className="underline" onClick={() => { setError(null); setRestoreAttempt((value) => value + 1) }}>Try again</button> or <button type="button" className="underline" onClick={() => { void logout(); setRestoreFailed(false); setError(null); setStep(0) }}>sign out</button>.</p>
       )}
-
-      {step === 0 && (
-        <StepPartnerType
-          selected={formData.partnerType}
-          onSelect={(type) => updateForm({ partnerType: type })}
-        />
+      {operator && !operator.onboardingRestricted && (
+        <p>You are already signed in. Sign out before creating another account. <button type="button" className="underline" onClick={() => void logout()}>Sign out</button></p>
       )}
-
-      {step === 1 && (
-        <StepCompanyInfo data={formData} update={updateForm} />
+      {!restoring && !restoreFailed && step === 0 && <StepPartnerType selected={formData.partnerType} onSelect={(type) => updateForm({ partnerType: type })} />}
+      {!restoring && !restoreFailed && step === 1 && <StepAuthCredentials data={formData} update={updateForm} />}
+      {!restoring && !restoreFailed && step === 2 && (
+        <div>
+          <h2 className="text-xl font-bold">Verify your email</h2>
+          <p className="text-sm mt-2 mb-4">Enter the six-digit code sent to {formData.email}. You can sign in later if you leave this page.</p>
+          <Input label="Verification code" inputMode="numeric" autoComplete="one-time-code" value={code}
+            maxLength={6} onChange={(event) => setCode(event.target.value)} />
+          <button type="button" onClick={() => void resend()} disabled={loading} className="text-primary underline disabled:opacity-50">Send a new code</button>
+        </div>
       )}
-
-      {step === 2 && (
-        <StepDirectorInfo data={formData} update={updateForm} />
+      {!restoring && !restoreFailed && step === 3 && <><StepCompanyInfo data={formData} update={updateForm} /><p className="text-sm text-gray-600">Continue to save your draft. You can leave and return after saving.</p></>}
+      {!restoring && !restoreFailed && step === 4 && (
+        <>
+          <StepDirectorInfo data={formData} update={updateForm} />
+          <p className="text-sm text-gray-600">Save your draft before leaving. The next step collects documents and bank details; this draft is not yet submitted.</p>
+        </>
       )}
-
-      {step === 3 && (
-        <StepAuthCredentials
-          data={formData}
-          update={updateForm}
-          isFromWhatsApp={isFromWhatsApp}
-          waPhone={waPhone}
-        />
-      )}
-
-      {step === 4 && (
-        <StepDocuments data={formData} />
-      )}
-
-      {step === 5 && (
-        <StepReview data={formData} agreed={agreed} onAgreedChange={setAgreed} />
-      )}
+      {!restoring && !restoreFailed && step === 5 && <StepEvidence />}
     </OnboardingLayout>
   )
 }

@@ -32,7 +32,7 @@ export const authService = {
 
 export type OnboardingFormData = {
   // Step 1 - Partner Type
-  partnerType: "tour-operator" | "transport" | "sim-seller" | "tour-guide" | ""
+  partnerType: "tour-operator"| "transport" | "sim-seller" | "tour-guide" | ""
   // Step 2 - Company Info
   country: string
   companyName: string
@@ -97,76 +97,34 @@ export const initialOnboardingData: OnboardingFormData = {
 }
 
 export const onboardingService = {
-  register: async (
-    data: OnboardingFormData,
-    options?: {
-      source?: "web" | "whatsapp"
-      waPhone?: string
-    }
-  ) => {
-    try {
-      const params = new URLSearchParams()
-      if (options?.source) params.set("source", options.source)
-      if (options?.waPhone) params.set("wa_phone", options.waPhone)
+  createAccount: (email: string, password: string, partnerType: OnboardingFormData["partnerType"]) =>
+    apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType }),
 
-      const currentYear = new Date().getFullYear()
-      const foundedYear = data.yearEstablished ? Number(data.yearEstablished) : undefined
-      const yearsOfExp = foundedYear ? Math.max(0, currentYear - foundedYear) : undefined
+  sendEmailCode: () => apiClient.post("/operator/onboarding/account/email-code"),
 
-      const payload: Record<string, any> = {
-        partnerType: data.partnerType,
-        country: data.country,
-        companyName: data.companyName,
-        email: data.email,
-        phone: data.phone,
-        password: data.password,
-      }
+  verifyEmail: (code: string) => apiClient.post("/operator/onboarding/account/verify-email", { code }),
 
-      if (data.tradingName) payload.tradingName = data.tradingName
-      if (data.rcNumber) payload.cacNumber = data.rcNumber
-      if (foundedYear) payload.foundedAt = foundedYear
-      if (yearsOfExp !== undefined) payload.yearsOfExperience = yearsOfExp
-      if (data.officeAddress) payload.officeAddress = data.officeAddress
+  currentAccount: () => apiClient.get("/operator/auth/me"),
 
-      // Type-specific fields
-      if (data.nahconLicense) payload.nahconLicense = data.nahconLicense
-      if (data.capacity) payload.capacity = data.capacity
-      if (data.transportReg) payload.transportReg = data.transportReg
-      if (data.fleetSize) payload.fleetSize = data.fleetSize
-      if (data.telecomPermit) payload.telecomPermit = data.telecomPermit
-      if (data.supportedNetworks) payload.supportedNetworks = data.supportedNetworks
+  getDraft: () => apiClient.get("/operator/onboarding/application"),
 
-      // Tour guide fields
-      if (data.guideLanguages) payload.guideLanguages = data.guideLanguages
-      if (data.guideExperience) payload.guideExperience = data.guideExperience
-      if (data.guideExpertise.length > 0) payload.guideExpertise = data.guideExpertise
+  saveDraft: (version: number | null, draft: Record<string, string | string[]>) =>
+    apiClient.put("/operator/onboarding/application", { version, draft }),
 
-      // Director / contact info
-      if (data.directorTitle) payload.directorTitle = data.directorTitle
-      if (data.directorName) payload.directorName = data.directorName
-      if (data.directorPhone) payload.directorPhone = data.directorPhone
-      if (data.directorWhatsApp) payload.directorWhatsApp = data.directorWhatsApp
-      if (data.directorNin) payload.directorNin = data.directorNin
-      if (data.description) payload.description = data.description
-
-      const response = await apiClient.post(
-        ENDPOINTS.AUTH.REGISTER,
-        payload,
-        { params }
-      )
-
-      if (response.data.access_token) {
-        localStorage.setItem("auth_token", response.data.access_token)
-      }
-      if (response.data.operator) {
-        localStorage.setItem("operator", JSON.stringify(response.data.operator))
-      }
-
-      return response.data
-    } catch (error: any) {
-      throw error.response?.data?.message || "Registration failed. Please try again."
-    }
+  listEvidence: () => apiClient.get("/operator/onboarding/documents"),
+  removeEvidence: (id: string) => apiClient.delete(`/operator/onboarding/documents/${encodeURIComponent(id)}`),
+  uploadEvidence: (type: string, file: File) => {
+    const data = new FormData()
+    data.append("type", type)
+    data.append("file", file)
+    return apiClient.post("/operator/onboarding/documents", data, { headers: { "Content-Type": undefined } })
   },
+  getSettlementCandidate: () => apiClient.get("/operator/onboarding/settlement-account"),
+  getSettlementBanks: () => apiClient.get("/operator/onboarding/settlement-account/banks"),
+  previewSettlementCandidate: (bankCode: string, accountNumber: string) =>
+    apiClient.post("/operator/onboarding/settlement-account/preview", { bankCode, accountNumber }),
+  submitSettlementCandidate: (bankCode: string, accountNumber: string, expectedName: string) =>
+    apiClient.post("/operator/onboarding/settlement-account", { bankCode, accountNumber, expectedName }),
 
   uploadDocument: async (documentType: string, file: File) => {
     const formData = new FormData()

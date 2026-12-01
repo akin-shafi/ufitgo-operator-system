@@ -60,17 +60,11 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
           placeholder="WhatsApp number"
         />
         <Input
-          label={isGuide ? "Email Address *" : "Company Email *"}
+          label="Verified login email"
           type="email"
           value={data.email}
-          onChange={(e) => update({ email: e.target.value })}
+          disabled
           placeholder={isGuide ? "your@email.com" : "info@company.com"}
-        />
-        <Input
-          label="National ID / Iqama Number"
-          value={data.directorNin}
-          onChange={(e) => update({ directorNin: e.target.value })}
-          placeholder="ID Number"
         />
 
         {!isGuide && (

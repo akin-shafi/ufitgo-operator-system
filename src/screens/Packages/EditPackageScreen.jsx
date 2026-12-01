@@ -1,7 +1,7 @@
 
 
 import { useState, useEffect } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import { DashboardLayout } from "../../components/layout/DashboardLayout"
 import { PackageForm } from "../../components/features/packages/PackageForm"
@@ -13,10 +13,11 @@ import { mapApiPackageToFormInitialData } from "../../utils/packageMapper"
 const EditPackageScreen = () => {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { updatePackage } = usePackages()
   const [packageData, setPackageData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(location.state?.error || null)
 
   useEffect(() => {
     fetchPackage()
@@ -34,10 +35,11 @@ const EditPackageScreen = () => {
     }
   }
 
-  const handleSubmit = async (data) => {
+  const handleSubmit = async (data, submitForReview) => {
     try {
       setError(null)
       await updatePackage(id, data)
+      if (submitForReview) await packagesService.submitForReview(id)
       navigate("/packages")
     } catch (err) {
       setError(err.message)
@@ -88,7 +90,16 @@ const EditPackageScreen = () => {
         </div>
       )}
 
-      <PackageForm initialData={packageData} onSubmit={handleSubmit} onCancel={() => navigate("/packages")} />
+      {packageData.reviewStatus === "pending" ? (
+        <div className="card p-5">This package is awaiting admin review and cannot be edited until a decision is made.</div>
+      ) : (
+        <>
+          {packageData.reviewStatus === "rejected" && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">Review changes requested: {packageData.reviewReason}</div>}
+          {packageData.reviewStatus === "approved" && packageData.status === "active" ? (
+            <div className="card p-5">Deactivate this package before editing and resubmitting it for review.</div>
+          ) : <PackageForm initialData={packageData} onSubmit={handleSubmit} onCancel={() => navigate("/packages")} />}
+        </>
+      )}
     </DashboardLayout>
   )
 }

@@ -29,7 +29,7 @@ function getDocumentTypes(data: OnboardingFormData): DocConfig[] {
     { type: "cac", label: isSaudi ? "Commercial Registration (CR)" : "CAC Certificate", required: true },
   ]
 
-  if (data.partnerType === "tour-operator" && !isSaudi) {
+  if (data.partnerType === "tour-operator"&& !isSaudi) {
     docs.push({ type: "license", label: "NAHCON License", required: true })
   }
   if (data.partnerType === "transport") {

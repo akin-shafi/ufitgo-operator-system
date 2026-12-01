@@ -5,18 +5,25 @@ import { useNavigate } from "react-router-dom"
 import { DashboardLayout } from "../../components/layout/DashboardLayout"
 import { PackageForm } from "../../components/features/packages/PackageForm"
 import { usePackages } from "../../hooks/usePackages"
+import { packagesService } from "../../api/services/packages.service"
 
 const CreatePackageScreen = () => {
   const navigate = useNavigate()
   const { createPackage } = usePackages()
   const [error, setError] = useState(null)
 
-  const handleSubmit = async (data) => {
-
-    console.log("data", data)
+  const handleSubmit = async (data, submitForReview) => {
     try {
       setError(null)
-      await createPackage(data)
+      const created = await createPackage(data)
+      if (submitForReview) {
+        try {
+          await packagesService.submitForReview(created.id)
+        } catch (err) {
+          navigate(`/packages/${created.id}/edit`, { state: { error: `Draft saved, but review submission failed: ${err.message}` } })
+          return
+        }
+      }
       navigate("/packages")
     } catch (err) {
       setError(err.message)

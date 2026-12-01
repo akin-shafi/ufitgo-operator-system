@@ -2,22 +2,17 @@
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { Input } from "../common/Input"
-import { PhoneInputField } from "../common/PhoneInput"
 import { PasswordStrengthMeter } from "../common/PasswordStrengthMeter"
 import { OnboardingFormData } from "../../api/services/auth.service"
 
 interface StepAuthCredentialsProps {
   data: OnboardingFormData
   update: (fields: Partial<OnboardingFormData>) => void
-  isFromWhatsApp: boolean
-  waPhone: string | null
 }
 
 export function StepAuthCredentials({
   data,
   update,
-  isFromWhatsApp,
-  waPhone,
 }: StepAuthCredentialsProps) {
   const [showPassword, setShowPassword] = useState(false)
 
@@ -26,7 +21,7 @@ export function StepAuthCredentials({
       <div>
         <h2 className="text-xl font-bold tracking-tight">Account Credentials</h2>
         <p className="text-sm opacity-70 mt-1">
-          Set up your login email, phone, and password
+          Set up your login email and password. We will verify your email before you continue.
         </p>
       </div>
 
@@ -36,14 +31,6 @@ export function StepAuthCredentials({
         value={data.email}
         onChange={(e) => update({ email: e.target.value })}
         placeholder="operator@company.com"
-      />
-
-      <PhoneInputField
-        label="Phone Number *"
-        name="phone"
-        value={isFromWhatsApp && waPhone ? waPhone : data.phone}
-        onChange={(val) => update({ phone: val })}
-        disabled={isFromWhatsApp}
       />
 
       <div className="relative">

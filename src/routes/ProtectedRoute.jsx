@@ -19,5 +19,9 @@ export const ProtectedRoute = () => {
     return <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />
   }
 
+  if (operator.onboardingRestricted) {
+    return <Navigate to="/signup" replace />
+  }
+
   return <Outlet />
 }

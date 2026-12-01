@@ -75,8 +75,15 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem(OPERATOR_KEY, JSON.stringify(updated))
   }
 
+  const startSession = (response) => {
+    localStorage.setItem(TOKEN_KEY, response.access_token)
+    localStorage.setItem(LOGIN_TIME_KEY, Date.now().toString())
+    localStorage.setItem(OPERATOR_KEY, JSON.stringify(response.operator))
+    setOperator(response.operator)
+  }
+
   return (
-    <AuthContext.Provider value={{ operator, loading, login, logout, updateOperator }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ operator, loading, login, logout, updateOperator, startSession }}>{children}</AuthContext.Provider>
   )
 }
 

@@ -49,8 +49,8 @@ export function StepReview({ data, agreed, onAgreedChange }: StepReviewProps) {
         {!isGuide && <ReviewRow label="RC / CAC Number" value={data.rcNumber} />}
         <ReviewRow label="Year Established" value={data.yearEstablished} />
         <ReviewRow label="Office Address" value={data.officeAddress} />
-        {data.partnerType === "tour-operator" && <ReviewRow label="NAHCON License" value={data.nahconLicense} />}
-        {data.partnerType === "tour-operator" && <ReviewRow label="Capacity" value={data.capacity} />}
+        {data.partnerType === "tour-operator"&& <ReviewRow label="NAHCON License" value={data.nahconLicense} />}
+        {data.partnerType === "tour-operator"&& <ReviewRow label="Capacity" value={data.capacity} />}
         {data.partnerType === "transport" && <ReviewRow label="Transport Reg" value={data.transportReg} />}
         {data.partnerType === "transport" && <ReviewRow label="Fleet Size" value={data.fleetSize} />}
         {data.partnerType === "sim-seller" && <ReviewRow label="Telecom Permit" value={data.telecomPermit} />}

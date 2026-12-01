@@ -63,7 +63,7 @@ export const onboardingSchema = z
   )
   .refine(
     (data) => {
-      if (data.partnerType === "tour-operator" && data.country === "Nigeria") {
+      if (data.partnerType === "tour-operator"&& data.country === "Nigeria") {
         return data.nahconLicense && data.nahconLicense.trim().length > 0
       }
       return true

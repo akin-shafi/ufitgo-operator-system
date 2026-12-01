@@ -58,18 +58,10 @@ export const usePackages = () => {
 
   // AI Suggestion — now centralized
   const suggestPackageContent = async ({ name, packageType = "tour", serviceLevel = "standard" }) => {
-    try {
-      const res = await packagesService.suggest({ name, packageType, serviceLevel })
-      return {
-        description: res?.data.description?.trim() || "",
-        itinerary: res?.data.itinerary?.trim() || "",
-      }
-    } catch (err) {
-      console.warn("AI suggestion failed — using fallback content")
-      return {
-        description: `Embark on a spiritually enriching ${packageType} journey with "${name}". Enjoy comfortable accommodations, expert guidance, and culturally sensitive arrangements tailored to your needs.`,
-        itinerary: `Day 1: Arrival and hotel check-in\nDay 2: Begin sacred rituals\nDay 3: Guided visits to holy sites\nDay 4: Cultural and historical exploration\nDay 5: Personal reflection and prayer\nDay 6: Final preparations and shopping\nDay 7: Departure with peace and lasting memories`,
-      }
+    const res = await packagesService.suggest({ name, packageType, serviceLevel })
+    return {
+      description: res?.data.description?.trim() || "",
+      itinerary: res?.data.itinerary?.trim() || "",
     }
   }
 

@@ -5,6 +5,11 @@ import { Input } from "../../common/Input"
 import { Button } from "../../common/Button"
 import { usePackages } from "../../../hooks/usePackages.js"
 import { classificationChanged, getClassificationError, mapFormPayloadToApiPayload, requiresSeasonYear } from "../../../utils/packageMapper.js"
+import { packagesService } from "../../../api/services/packages.service.js"
+import { AccommodationFields } from "./AccommodationFields.jsx"
+import { PackageReview } from "./PackageReview.jsx"
+import { calculatePaymentSplit, findPaymentSplit } from "../../../utils/paymentSplit.js"
+import { applyPackageTemplate } from "../../../utils/applyPackageTemplate.js"
 
 const INCLUSIONS_LIST = [
   { key: "visa", label: "Visa Processing" },
@@ -20,6 +25,19 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
   const [generating, setGenerating] = useState(false)
   const [classificationError, setClassificationError] = useState("")
   const [reviewRequired, setReviewRequired] = useState(false)
+  const [templates, setTemplates] = useState(null)
+  const [templatesError, setTemplatesError] = useState("")
+  const [policies, setPolicies] = useState([])
+  const [policiesError, setPoliciesError] = useState("")
+  const [reviewing, setReviewing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [splitEdited, setSplitEdited] = useState(false)
+  const [selectedSplit, setSelectedSplit] = useState(() => initialData?.installmentsEnabled
+    ? initialData.installmentSplitPercent ?? findPaymentSplit(
+      Number((initialData.isGroupPackage ?? true) ? initialData.prices?.adult : initialData.prices?.individual),
+      Number(initialData.installments?.firstDeposit),
+      Number(initialData.installments?.balance),
+    ) : null)
 
   const {
     packageTypes = [],
@@ -31,13 +49,25 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
 
   const [formData, setFormData] = useState({
     name: initialData?.name || "",
+    priceOnRequest: initialData?.priceOnRequest ?? false,
     description: initialData?.description || "",
     itinerary: initialData?.itinerary || "",
+    accommodation: initialData?.accommodation || "",
+    accommodationDetails: initialData?.accommodationDetails || [],
+    servicesDisclosure: initialData?.servicesDisclosure || "",
+    priceBasis: initialData?.priceBasis || "",
+    exclusions: initialData?.exclusions || "",
+    requiredDocuments: initialData?.requiredDocuments || "",
+    childPolicy: initialData?.childPolicy || "",
+    bookingCloseDate: initialData?.bookingCloseDate || "",
+    operatorPolicyVersionId: initialData?.operatorPolicyVersionId || "",
+    departingFrom: initialData?.departingFrom || "",
+    goingTo: initialData?.goingTo || "",
 
     packageType: initialData?.packageType || "",
     season: initialData?.season ?? null,
     seasonYear: initialData?.seasonYear ?? "",
-    serviceLevel: initialData?.serviceLevel || "",
+    serviceLevel: initialData?.serviceLevel || "standard",
 
     isGroupPackage: initialData?.isGroupPackage ?? true,
 
@@ -48,12 +78,15 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
     },
 
     departureDate: initialData?.departureDate || "",
+    expectedDepartureStart: initialData?.expectedDepartureStart || "",
+    expectedDepartureEnd: initialData?.expectedDepartureEnd || "",
     returnDate: initialData?.returnDate || "",
     duration: initialData?.duration || "",
 
     maxPilgrims: initialData?.maxPilgrims || "",
 
     installmentsEnabled: initialData?.installmentsEnabled || false,
+    registrationFeeBasis: initialData?.registrationFeeBasis || "per_traveller",
     installments: {
       registrationFee: initialData?.installments?.registrationFee || "",
       firstDeposit: initialData?.installments?.firstDeposit || "",
@@ -61,27 +94,69 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
     },
 
     inclusions: {
-      visa: initialData?.inclusions?.visa ?? true,
-      flight: initialData?.inclusions?.flight ?? true,
-      meals: initialData?.inclusions?.meals ?? true,
+      visa: initialData?.inclusions?.visa ?? false,
+      flight: initialData?.inclusions?.flight ?? false,
+      meals: initialData?.inclusions?.meals ?? false,
       ziyarah: initialData?.inclusions?.ziyarah ?? false,
-      hotel: initialData?.inclusions?.hotel ?? true,
+      hotel: initialData?.inclusions?.hotel ?? false,
       transfers: initialData?.inclusions?.transfers ?? false,
     },
+    otherInclusions: initialData?.otherInclusions || [],
 
     groupDiscountEnabled: initialData?.groupDiscountEnabled ?? false,
     groupDiscountThreshold: initialData?.groupDiscountThreshold || "",
     groupDiscountPercentage: initialData?.groupDiscountPercentage || "",
+    agePricingRule: initialData?.agePricingRule ?? null,
 
     extensionIds: initialData?.extensionIds || [],
   })
+
+  useEffect(() => {
+    let active = true
+    packagesService.getTemplates().then((value) => {
+      if (!value?.standard || !value?.premium ||
+        typeof value.standard.description !== "string" || typeof value.standard.itinerary !== "string" ||
+        typeof value.premium.description !== "string" || typeof value.premium.itinerary !== "string") {
+        throw new Error("Invalid template configuration")
+      }
+      if (active) setTemplates(value)
+    }).catch((error) => {
+      console.error("Unable to load package templates:", error)
+      if (active) setTemplatesError("Templates are unavailable. You can still enter the package details manually.")
+    })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    packagesService.getPublishedPolicies().then((items) => {
+      if (!Array.isArray(items)) throw new Error("Invalid policy response")
+      if (active) setPolicies(items)
+    }).catch((error) => {
+      console.error("Unable to load published policies:", error)
+      if (active) setPoliciesError("Published policies could not be loaded. Try again before changing the assigned policy.")
+    })
+    return () => { active = false }
+  }, [])
+
+  const applyTemplate = (level) => {
+    const template = import.meta.env.VITE_ENABLE_AGE_PRICING === "true"
+      ? templates[level] : { ...templates[level], agePricingRule: undefined }
+    if ((formData.description || formData.itinerary || template.registrationFeeBasis || template.installmentSplit || template.agePricingRule !== undefined) &&
+      !window.confirm("Apply this template? It replaces the description and itinerary and any payment defaults configured in the template. Review the package before saving.")) return
+    if (template.installmentSplit) {
+      setSelectedSplit(template.installmentSplit)
+      setSplitEdited(true)
+    }
+    setFormData((prev) => applyPackageTemplate(prev, template, level))
+    setReviewRequired(true)
+  }
 
   const handleGenerateSuggestions = async () => {
     if (!formData.name.trim()) {
       alert("Please enter a package name first.")
       return
     }
-
     setGenerating(true)
     try {
       const { description, itinerary } = await suggestPackageContent({
@@ -98,6 +173,7 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
       setReviewRequired(true)
     } catch (err) {
       console.error("Unexpected AI error:", err)
+      alert("Could not generate suggestions. Please try again or enter the details manually.")
     } finally {
       setGenerating(false)
     }
@@ -106,7 +182,6 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
   useEffect(() => {
     const { departureDate, returnDate } = formData
     if (!departureDate || !returnDate) {
-      setFormData((p) => ({ ...p, duration: "" }))
       setDateError("")
       return
     }
@@ -134,7 +209,9 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
     Number(formData.installments.firstDeposit || 0) +
     Number(formData.installments.balance || 0)
 
-  const installmentValid = !formData.installmentsEnabled || installmentTotal === totalPrice
+  const installmentValid = !formData.installmentsEnabled || (totalPrice > 0 &&
+    Number(formData.installments.firstDeposit) > 0 && Number(formData.installments.balance) > 0 &&
+    Math.round(installmentTotal * 100) === Math.round(totalPrice * 100))
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -142,14 +219,25 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
   }
 
   const handlePriceChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      prices: { ...prev.prices, [field]: value },
-    }))
+    if (selectedSplit !== null && field === (formData.isGroupPackage ? "adult" : "individual")) setSplitEdited(true)
+    setFormData((prev) => {
+      const activePrice = prev.isGroupPackage ? "adult" : "individual"
+      const price = Number(value)
+      const split = selectedSplit !== null && field === activePrice && value && Number.isFinite(price) && price > 0
+        ? calculatePaymentSplit(price, selectedSplit) : null
+      return {
+        ...prev,
+        prices: { ...prev.prices, [field]: value },
+        ...(selectedSplit !== null && field === activePrice ? {
+          installments: { ...prev.installments, firstDeposit: split ? String(split.firstDeposit) : "", balance: split ? String(split.balance) : "" },
+        } : {}),
+      }
+    })
   }
 
   const handleInstallmentChange = (e) => {
     const { name, value } = e.target
+    if (name === "firstDeposit" || name === "balance") setSelectedSplit(null)
     setFormData((prev) => ({
       ...prev,
       installments: { ...prev.installments, [name]: value },
@@ -157,14 +245,16 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
   }
 
   const applyPaymentSplit = (initialPercent) => {
-    const initialAmount = Math.round(totalPrice * (initialPercent / 100))
+    const split = calculatePaymentSplit(totalPrice, initialPercent)
+    setSelectedSplit(initialPercent)
+    setSplitEdited(true)
     setFormData((prev) => ({
       ...prev,
       installmentsEnabled: true,
       installments: {
         ...prev.installments,
-        firstDeposit: String(initialAmount),
-        balance: String(Math.max(totalPrice - initialAmount, 0)),
+        firstDeposit: String(split.firstDeposit),
+        balance: String(split.balance),
       },
     }))
   }
@@ -186,33 +276,84 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
     })
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const handleSubmit = async (e, submitForReview = false) => {
+    e?.preventDefault()
+    if (saving) return
+    if (!formData.name.trim()) {
+      setReviewing(false)
+      alert("Enter a package name.")
+      return
+    }
+    if (Boolean(formData.expectedDepartureStart) !== Boolean(formData.expectedDepartureEnd) ||
+      (formData.expectedDepartureStart && formData.expectedDepartureStart > formData.expectedDepartureEnd)) {
+      setReviewing(false)
+      alert("Provide both expected departure dates in chronological order.")
+      return
+    }
+    if (formData.accommodationDetails.some((item) => !item.city.trim() ||
+      (item.status === "confirmed" && !item.hotelName?.trim()) ||
+      (item.nights && (!Number.isInteger(Number(item.nights)) || Number(item.nights) < 1 || Number(item.nights) > 365)))) {
+      setReviewing(false)
+      alert("Each hotel needs a city, a name if confirmed, and a valid number of nights.")
+      return
+    }
+    if (formData.agePricingRule) {
+      const { adultAge, infantAge, childDiscountPercent, infantDiscountPercent } = formData.agePricingRule
+      if (!formData.departureDate || !Number.isInteger(Number(adultAge)) || !Number.isInteger(Number(infantAge)) ||
+        Number(infantAge) < 1 || Number(adultAge) <= Number(infantAge) || Number(adultAge) > 18 ||
+        [childDiscountPercent, infantDiscountPercent].some((value) => value !== null &&
+          (value === "" || !Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 100)) ||
+        (childDiscountPercent === null && infantDiscountPercent === null) ||
+        (formData.installmentsEnabled && (!selectedSplit || (initialData && !splitEdited && !initialData.installmentSplitPercent)))) {
+        setReviewing(false)
+        alert("Age discounts require a confirmed departure, valid age bands and percentages, and an explicitly selected installment split.")
+        return
+      }
+    }
     const error = getClassificationError(formData, initialData, reviewRequired)
     setClassificationError(error)
-    if (error) return
-    if (!installmentValid || totalPrice === 0) return
+    if (error || !installmentValid || dateError) {
+      setReviewing(false)
+      return
+    }
 
     const payload = {
       ...formData,
-      price: totalPrice,
-      duration: Number(formData.duration),
+      price: totalPrice > 0 ? totalPrice : null,
+      duration: formData.duration ? Number(formData.duration) : null,
       maxPilgrims: Number(formData.maxPilgrims) || null,
-      installments: formData.installmentsEnabled
-        ? {
-          registrationFee: Number(formData.installments.registrationFee),
-          firstDeposit: Number(formData.installments.firstDeposit),
-          balance: Number(formData.installments.balance),
-        }
-        : null,
+      installments: {
+        registrationFee: Number(formData.installments.registrationFee),
+        firstDeposit: formData.installmentsEnabled ? Number(formData.installments.firstDeposit) : null,
+        balance: formData.installmentsEnabled ? Number(formData.installments.balance) : null,
+      },
+      ...((!initialData || splitEdited) && formData.installmentsEnabled && selectedSplit !== null
+        ? { installmentSplitPercent: selectedSplit } : {}),
       groupDiscountEnabled: formData.groupDiscountEnabled,
       groupDiscountThreshold: formData.groupDiscountEnabled ? Number(formData.groupDiscountThreshold) : null,
       groupDiscountPercentage: formData.groupDiscountEnabled ? Number(formData.groupDiscountPercentage) : null,
+      agePricingRule: import.meta.env.VITE_ENABLE_AGE_PRICING === "true"
+        ? formData.agePricingRule ? {
+          adultAge: Number(formData.agePricingRule.adultAge),
+          infantAge: Number(formData.agePricingRule.infantAge),
+          childDiscountPercent: formData.agePricingRule.childDiscountPercent === null ? null : Number(formData.agePricingRule.childDiscountPercent),
+          infantDiscountPercent: formData.agePricingRule.infantDiscountPercent === null ? null : Number(formData.agePricingRule.infantDiscountPercent),
+        } : null
+        : undefined,
       extensionIds: formData.extensionIds,
     }
 
-    await onSubmit(mapFormPayloadToApiPayload(payload, initialData))
+    setSaving(true)
+    try {
+      await onSubmit(mapFormPayloadToApiPayload(payload, initialData), submitForReview)
+    } finally {
+      setSaving(false)
+    }
   }
+
+  if (reviewing) return <PackageReview form={formData} price={totalPrice} policies={policies} extensions={availableExtensions}
+    onEdit={() => setReviewing(false)} onSave={() => void handleSubmit()} onSubmitReview={() => void handleSubmit(null, true)}
+    canSubmit={initialData?.status !== "active"} saving={saving} isEdit={Boolean(initialData)} />
 
   return (
     <>
@@ -241,8 +382,8 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
                     setClassificationError("")
                     setFormData((prev) => ({ ...prev, packageType: e.target.value, season: null, seasonYear: "" }))
                   }}
-                  required
                   disabled={metadataLoading}
+                  required
                   className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg"
                 >
                   <option value="">Select Package Type</option>
@@ -311,22 +452,50 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
             )}
             {reviewRequired && (
               <p className="text-amber-600 text-sm my-3" role="status">
-                Review AI-generated content and confirm the package type, season and selling year before saving.
-                AI suggestions do not classify packages or supply a year.
+                Review suggested content and confirm the package type, season and selling year before saving.
+                Templates and AI suggestions do not classify packages or supply a year.
               </p>
             )}
             {classificationError && <p className="text-red-500 text-sm my-3" role="alert">{classificationError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <Input label="Departure City" name="departingFrom" value={formData.departingFrom} onChange={handleChange} placeholder="e.g. Kano" />
+              <Input label="Destination" name="goingTo" value={formData.goingTo} onChange={handleChange} placeholder="e.g. Jeddah" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               <Input label="Departure Date" name="departureDate" type="date" value={formData.departureDate} onChange={handleChange} />
               <Input label="Return Date" name="returnDate" type="date" value={formData.returnDate} onChange={handleChange} />
+            </div>
+            <p className="text-sm text-fg/60 mt-4">If departure is not confirmed, optionally provide an expected range. It is not a confirmed travel date.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+              <Input label="Expected departure from" name="expectedDepartureStart" type="date" value={formData.expectedDepartureStart} onChange={handleChange} />
+              <Input label="Expected departure to" name="expectedDepartureEnd" type="date" value={formData.expectedDepartureEnd} onChange={handleChange} />
             </div>
 
             {dateError && <p className="text-red-500 text-sm mt-2">{dateError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-              <Input label="Duration (Days)" value={formData.duration} readOnly className="bg-bg/40 cursor-not-allowed" />
+              <Input label="Duration (Days)" name="duration" type="number" min="1" value={formData.duration} onChange={handleChange} readOnly={!!formData.departureDate && !!formData.returnDate} />
               <Input label="Maximum Pilgrims" name="maxPilgrims" type="number" value={formData.maxPilgrims} onChange={handleChange} placeholder="e.g 50" />
+            </div>
+
+            <div className="mt-6">
+              <p className="text-sm font-medium text-fg">Use an admin template</p>
+              <p className="mt-1 text-xs text-fg/60">Review the wording and confirm all details for this journey. Templates do not publish or use AI.</p>
+              {templatesError && <p role="status" className="mt-2 text-sm text-red-500">{templatesError}</p>}
+              {templates && !templates.standard.description && !templates.standard.itinerary && !templates.premium.description && !templates.premium.itinerary && (
+                <p role="status" className="mt-2 text-sm text-fg/60">Templates have not yet been configured by an admin.</p>
+              )}
+              <div className="mt-3 flex gap-2">
+                {["standard", "premium"].map((level) => (
+                  <button key={level} type="button" onClick={() => applyTemplate(level)}
+                    disabled={!templates || (!templates[level].description && !templates[level].itinerary)}
+                    className="rounded-xl border border-border px-4 py-2 text-sm capitalize disabled:opacity-50">
+                    {level}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* AI CTA – Perfect spot: right after name */}
@@ -376,6 +545,39 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
             />
             <p className="text-xs text-fg/60 mt-2">Quick summary. Full detailed itinerary can be added later.</p>
           </section>
+          <section className="bg-card border border-border rounded-2xl p-6">
+            <h2 className="text-lg font-semibold text-fg mb-2">Details for travellers</h2>
+            <p className="text-sm text-fg/60 mb-4">Provide confirmed details, or explicitly state if they are not yet confirmed. Do not promise child-specific rates until supported at checkout.</p>
+            <AccommodationFields value={formData.accommodationDetails} onChange={(accommodationDetails) => setFormData((prev) => ({ ...prev, accommodationDetails }))} />
+            {[
+              ["accommodation", "Accommodation and room sharing", "For example: expected 4–5-star hotel, not yet confirmed"],
+              ["servicesDisclosure", "Service details", "For visa, flight, meals, transport and guide: included, excluded or not confirmed"],
+              ["priceBasis", "Price basis and mandatory fees", "Per person, sharing basis and required extra fees"],
+              ["exclusions", "Exclusions", "Services and charges not included"],
+              ["requiredDocuments", "Required documents", "List required and conditional documents"],
+              ["childPolicy", "Child and infant policy", "Whether children are accepted and relevant conditions"],
+            ].map(([name, label, placeholder]) => (
+              <label key={name} className="block text-sm font-medium text-fg mb-4">
+                {label}
+                <textarea name={name} value={formData[name]} onChange={handleChange} placeholder={placeholder} rows={3}
+                  className="mt-2 w-full rounded-xl bg-bg border border-border px-4 py-3 text-sm text-fg" />
+              </label>
+            ))}
+            <Input label="Booking close date (optional)" name="bookingCloseDate" type="date" value={formData.bookingCloseDate} onChange={handleChange} />
+            <label className="block text-sm font-medium text-fg mt-4">
+              Cancellation and refund policy
+              <select name="operatorPolicyVersionId" value={formData.operatorPolicyVersionId} onChange={handleChange} disabled={!!policiesError}
+                className="mt-2 w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg">
+                <option value="">No policy assigned</option>
+                {formData.operatorPolicyVersionId && !policies.some((policy) => policy.id === formData.operatorPolicyVersionId) && (
+                  <option value={formData.operatorPolicyVersionId}>Current policy unavailable</option>
+                )}
+                {policies.map((policy) => <option key={policy.id} value={policy.id}>{policy.title} (v{policy.version})</option>)}
+              </select>
+            </label>
+            {policiesError ? <p role="status" className="mt-2 text-sm text-red-500">{policiesError}</p> :
+              <p className="mt-2 text-xs text-fg/60">A published operator policy is required for activation. Contact an admin if none is available.</p>}
+          </section>
         </div>
 
 
@@ -391,7 +593,10 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
               <input
                 type="checkbox"
                 checked={formData.isGroupPackage}
-                onChange={() => setFormData((p) => ({ ...p, isGroupPackage: !p.isGroupPackage }))}
+                onChange={() => {
+                  setSelectedSplit(null)
+                  setFormData((p) => ({ ...p, isGroupPackage: !p.isGroupPackage }))
+                }}
                 className="w-5 h-5 accent-primary"
               />
             </div>
@@ -401,27 +606,21 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
                 <Input
                   label="Price per Adult (₦)"
                   type="number"
+                  step="0.01"
                   value={formData.prices.adult}
                   onChange={(e) => handlePriceChange("adult", e.target.value)}
                   placeholder="e.g 1000000"
-                  required
                 />
-                <Input
-                  label="Price per Child (₦)"
-                  type="number"
-                  value={formData.prices.child}
-                  onChange={(e) => handlePriceChange("child", e.target.value)}
-                  placeholder="e.g 950000"
-                />
+                <p className="text-sm text-fg/60">Child-specific pricing is not currently supported at checkout. The price above applies per person.</p>
               </>
             ) : (
               <Input
                 label="Price per Person (₦)"
                 type="number"
+                step="0.01"
                 value={formData.prices.individual}
                 onChange={(e) => handlePriceChange("individual", e.target.value)}
                 placeholder="e.g 1200000"
-                required
               />
             )}
           </section>
@@ -439,6 +638,14 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
               onChange={handleInstallmentChange}
               placeholder="Leave empty if not applicable"
             />
+            {Number(formData.installments.registrationFee) > 0 && <label className="mb-4 block text-sm font-semibold text-fg/75">
+              Registration fee charged
+              <select name="registrationFeeBasis" value={formData.registrationFeeBasis} onChange={handleChange} className="input-field mt-2">
+                <option value="per_traveller">Per traveller</option>
+                <option value="per_booking">Once per booking</option>
+              </select>
+              <span className="mt-1 block text-xs font-normal text-fg/60">Per traveller includes every traveller, including infants. The fee is paid in full.</span>
+            </label>}
 
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -460,36 +667,66 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
               <div className="space-y-3">
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div><p className="text-sm font-semibold text-fg">Suggested split</p><p className="mt-1 text-xs text-fg/60">Package cost: ₦{totalPrice.toLocaleString()}</p></div>
+                    <div><p className="text-sm font-semibold text-fg">Choose a split</p><p className="mt-1 text-xs text-fg/60">Package cost: ₦{totalPrice.toLocaleString()}. The selected percentage also applies to tier prices.</p></div>
                     <div className="flex flex-wrap gap-2">
-                      {[{ label: "50 / 50", value: 50 }, { label: "30 / 70", value: 30 }, { label: "60 / 40", value: 60 }].map((split) => <button key={split.value} type="button" onClick={() => applyPaymentSplit(split.value)} disabled={!totalPrice} className="rounded-lg border border-primary/25 bg-card px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50">{split.label}</button>)}
+                      {[{ label: "50 / 50", value: 50 }, { label: "30 / 70", value: 30 }, { label: "60 / 40", value: 60 }, { label: "70 / 30", value: 70 }].map((split) => <button key={split.value} type="button" onClick={() => applyPaymentSplit(split.value)} disabled={!totalPrice} aria-pressed={selectedSplit === split.value} className={`rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 ${selectedSplit === split.value ? "bg-primary/15 ring-2 ring-primary" : "bg-card"}`}>{split.label}</button>)}
                     </div>
+                    {selectedSplit === null && Number(formData.installments.firstDeposit) > 0 && Number(formData.installments.balance) > 0 && (
+                      <p className="text-xs text-fg/60">Existing custom split. Choose a preset before changing the package price.</p>
+                    )}
                   </div>
                 </div>
                 <Input
                   label="Initial Payment (₦)"
                   name="firstDeposit"
                   type="number"
+                  step="0.01"
                   value={formData.installments.firstDeposit}
                   onChange={handleInstallmentChange}
+                  readOnly
                   placeholder="e.g 300000"
                 />
                 <Input
                   label="Balance (₦)"
                   name="balance"
                   type="number"
+                  step="0.01"
                   value={formData.installments.balance}
                   onChange={handleInstallmentChange}
+                  readOnly
                   placeholder="e.g 600000"
                 />
                 {!installmentValid && totalPrice > 0 && (
                   <p className="text-sm text-red-500">
-                    Total must equal ₦{totalPrice.toLocaleString()}
+                    Choose a split with two positive payments that add up to ₦{totalPrice.toLocaleString()}.
                   </p>
                 )}
               </div>
             )}
           </section>
+
+          {import.meta.env.VITE_ENABLE_AGE_PRICING === "true" && <section className="bg-card border border-border rounded-2xl p-6">
+            <h2 className="text-lg font-semibold text-fg mb-2">Child and infant discounts</h2>
+            <p className="text-sm text-fg/70 mb-4">Optional. Ages are calculated on the confirmed departure date and verified against passports. Registration fees are not discounted.</p>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(formData.agePricingRule)}
+              onChange={(event) => setFormData((previous) => ({ ...previous, agePricingRule: event.target.checked
+                ? { adultAge: 12, infantAge: 2, childDiscountPercent: null, infantDiscountPercent: null } : null }))} />
+              Enable age discounts</label>
+            {formData.agePricingRule && <div className="space-y-3 mt-4">
+              <Input label="Adult age starts at" type="number" min="2" max="18" value={formData.agePricingRule.adultAge}
+                onChange={(event) => setFormData(previous => ({ ...previous, agePricingRule: { ...previous.agePricingRule, adultAge: event.target.value } }))} />
+              <Input label="Infant age ends before" type="number" min="1" max="17" value={formData.agePricingRule.infantAge}
+                onChange={(event) => setFormData(previous => ({ ...previous, agePricingRule: { ...previous.agePricingRule, infantAge: event.target.value } }))} />
+              {["childDiscountPercent", "infantDiscountPercent"].map((key) => <div key={key}>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={formData.agePricingRule[key] !== null}
+                  onChange={(event) => setFormData(previous => ({ ...previous, agePricingRule: { ...previous.agePricingRule, [key]: event.target.checked ? "" : null } }))} />
+                  Offer {key === "childDiscountPercent" ? "child" : "infant"} discount</label>
+                {formData.agePricingRule[key] !== null && <Input label="Discount percentage" type="number" min="0" max="100"
+                  value={formData.agePricingRule[key]}
+                  onChange={(event) => setFormData(previous => ({ ...previous, agePricingRule: { ...previous.agePricingRule, [key]: event.target.value } }))} />}
+              </div>)}
+            </div>}
+          </section>}
 
           {/* Group Volume Discounts */}
           <section className="bg-card border border-border rounded-2xl p-6">
@@ -569,6 +806,7 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
           {/* Inclusions */}
           <section className="bg-card border border-border rounded-2xl p-6">
             <h2 className="text-lg font-semibold text-fg mb-4">Inclusions</h2>
+            <p className="mb-3 text-sm text-fg/60">Select only confirmed inclusions. Unselected items are not assumed to be excluded; clarify each service in Service details.</p>
             <div className="space-y-3">
               {INCLUSIONS_LIST.map((item) => (
                 <button
@@ -599,7 +837,7 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
       {/* FIXED FOOTER */}
       <div className="fixed bottom-0 right-0 w-full md:w-[calc(100%-16rem)] bg-card border-t border-border px-6 py-4 flex justify-between items-center z-20">
         <span className="font-semibold text-lg">
-          Total: ₦{totalPrice.toLocaleString()}
+          {totalPrice > 0 ? `Total: ₦${totalPrice.toLocaleString()}` : "Price not set"}
         </span>
 
         <div className="flex gap-3">
@@ -612,10 +850,13 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
           </button>
           <Button
             type="submit"
-            disabled={!installmentValid || totalPrice === 0}
+            disabled={!installmentValid || saving}
             onClick={handleSubmit}
           >
-            {initialData ? "Update Package" : "Create Package"}
+            {saving ? "Saving..." : initialData ? "Update Package" : "Save Draft"}
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => setReviewing(true)}>
+            Review details
           </Button>
         </div>
       </div>

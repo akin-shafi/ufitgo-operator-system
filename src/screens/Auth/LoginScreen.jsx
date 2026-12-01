@@ -51,10 +51,11 @@ function LoginScreen() {
     setLoading(true)
 
     try {
-      await login(email, password)
+      const result = await login(email.trim(), password)
       localStorage.setItem("login_time", Date.now().toString())
       const returnTo = new URLSearchParams(location.search).get("returnTo")
-      navigate(returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/dashboard", { replace: true })
+      navigate(result.operator?.onboardingRestricted ? "/signup" :
+        returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/dashboard", { replace: true })
     } catch (err) {
       setError(err.message || "Login failed. Please check your credentials.")
     } finally {
@@ -63,7 +64,7 @@ function LoginScreen() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-primary p-4 sm:p-8">
+    <div className="min-h-screen flex items-center justify-center  bg-[#0a1c12] p-4 sm:p-8">
       <div className="w-full max-w-5xl bg-[#faf7f0] rounded-[2rem] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
 
         {/* Left: Form panel */}
@@ -182,7 +183,7 @@ function LoginScreen() {
                     onClick={() => setTestimonialIndex(i)}
                     aria-label={`Show testimonial ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all ${
-                      i === testimonialIndex ? "w-6 bg-primary" : "w-1.5 bg-primary/25"
+                      i === testimonialIndex ? "w-6 bg-[#0a1c12]" : "w-1.5 bg-primary/25"
                     }`}
                   />
                 ))}

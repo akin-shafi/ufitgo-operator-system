@@ -1,7 +1,7 @@
 // src/components/onboarding/StepPartnerType.tsx
 import { Building2, Car, Wifi, MapPin } from "lucide-react"
 
-type PartnerType = "tour-operator" | "transport" | "sim-seller" | "tour-guide"
+type PartnerType = "tour-operator"| "transport" | "sim-seller" | "tour-guide"
 
 interface StepPartnerTypeProps {
   selected: string

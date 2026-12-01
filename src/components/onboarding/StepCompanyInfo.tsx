@@ -120,6 +120,12 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
           </>
         ) : (
           <>
+           <Input
+              label={isSaudi ? "Commercial Registration (CR) Number *" : "RC Number (CAC) *"}
+              value={data.rcNumber}
+              onChange={(e) => update({ rcNumber: e.target.value })}
+              placeholder={isSaudi ? "e.g. 1010123456" : "e.g. RC123456"}
+            />
             <Input
               label={`Company Name *`}
               value={data.companyName}
@@ -132,12 +138,7 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
               onChange={(e) => update({ tradingName: e.target.value })}
               placeholder="Public-facing name"
             />
-            <Input
-              label={isSaudi ? "Commercial Registration (CR) Number *" : "RC Number (CAC) *"}
-              value={data.rcNumber}
-              onChange={(e) => update({ rcNumber: e.target.value })}
-              placeholder={isSaudi ? "e.g. 1010123456" : "e.g. RC123456"}
-            />
+           
             <Input
               label="Year Established"
               value={data.yearEstablished}
@@ -159,7 +160,7 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
             </div>
 
             {/* Tour Operator specific */}
-            {data.partnerType === "tour-operator" && (
+            {data.partnerType === "tour-operator"&& (
               <>
                 {!isSaudi && (
                   <Input
