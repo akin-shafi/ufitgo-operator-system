@@ -70,6 +70,7 @@ export const ENDPOINTS = {
   },
 
   FINANCIAL: {
+    WITHDRAWAL_BALANCE: "/operator/wallet/withdrawals/balance",
     SUMMARY: "/operator/wallet/payment-stats",
     TRANSACTIONS: "/operator/wallet/transactions",
     TRANSACTIONS_FILTERED: "/operator/wallet/transactions/filtered",

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { financialService } from "../api/services/financial.service"
 
 export const useFinancial = () => {
@@ -6,6 +6,23 @@ export const useFinancial = () => {
   const [transactions, setTransactions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [withdrawalBalance, setWithdrawalBalance] = useState(null)
+  const [withdrawalBalanceError, setWithdrawalBalanceError] = useState(null)
+  const balanceRequest = useRef(0)
+
+  const fetchWithdrawalBalance = async () => {
+    const request = ++balanceRequest.current
+    setWithdrawalBalance(null)
+    setWithdrawalBalanceError(null)
+    try {
+      const data = await financialService.getWithdrawalBalance()
+      if (request === balanceRequest.current) setWithdrawalBalance(data)
+    } catch (err) {
+      if (request === balanceRequest.current) {
+        setWithdrawalBalanceError(err?.message || "Wallet balances are unavailable. Please refresh to retry.")
+      }
+    }
+  }
 
   const fetchSummary = async () => {
     try {
@@ -44,10 +61,14 @@ export const useFinancial = () => {
   useEffect(() => {
     fetchSummary()
     fetchTransactions()
+    fetchWithdrawalBalance()
+    return () => { balanceRequest.current += 1 }
   }, [])
 
   return {
     summary,
+    withdrawalBalance,
+    withdrawalBalanceError,
     transactions,
     loading,
     error,
@@ -55,6 +76,7 @@ export const useFinancial = () => {
     refetch: () => {
       fetchSummary()
       fetchTransactions()
+      fetchWithdrawalBalance()
     },
   }
 }

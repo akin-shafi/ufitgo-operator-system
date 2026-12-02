@@ -2,6 +2,24 @@
 
 Use `npm run dev` locally and `npm run build` to validate the production bundle.
 
+## Wallet balances and withdrawal readiness
+
+Payments Overview reads `/operator/wallet/withdrawals/balance` and separates
+credited, pending backing verification, reserved and available-to-withdraw
+amounts using exact kobo strings. Pending verification describes credits
+already posted, not booking jobs still queued in the User API. Reservations
+include completed payouts; they are not all releasable active holds.
+Adjustments and eligible-but-unavailable funds are shown separately.
+Unknown/invalid balances display an explicit error or unavailable state, not
+zero. The legacy payout form is removed: bank-backed reconciliation and the
+new payout flow are not yet ready. Withdrawals remain disabled even when
+internal credits exist. No bank balance is inferred from ledger credits.
+
+Deploy the existing Operator API withdrawal-balance endpoint first. This UI
+requires no new migration or feature switch. Its bank-backed status must not
+be inferred from treasury cash snapshots. Run
+`node --test test/financial-balances.test.mjs` for focused regressions.
+
 ## Browser session timeout
 
 The portal requests a server-backed browser session when logging in or creating
