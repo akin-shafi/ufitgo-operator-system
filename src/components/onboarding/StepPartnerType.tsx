@@ -15,24 +15,24 @@ const OPTIONS: { id: PartnerType; title: string; subtitle: string; icon: React.R
     subtitle: "Hajj & Umrah packages",
     icon: <Building2 className="h-6 w-6 text-primary" />,
   },
-  {
-    id: "transport",
-    title: "Transport Provider",
-    subtitle: "Vehicle & Fleet services",
-    icon: <Car className="h-6 w-6 text-primary" />,
-  },
-  {
-    id: "sim-seller",
-    title: "SIM Seller",
-    subtitle: "Connectivity services",
-    icon: <Wifi className="h-6 w-6 text-primary" />,
-  },
-  {
-    id: "tour-guide",
-    title: "Tour Guide",
-    subtitle: "Individual guiding",
-    icon: <MapPin className="h-6 w-6 text-primary" />,
-  },
+  // {
+  //   id: "transport",
+  //   title: "Transport Provider",
+  //   subtitle: "Vehicle & Fleet services",
+  //   icon: <Car className="h-6 w-6 text-primary" />,
+  // },
+  // {
+  //   id: "sim-seller",
+  //   title: "SIM Seller",
+  //   subtitle: "Connectivity services",
+  //   icon: <Wifi className="h-6 w-6 text-primary" />,
+  // },
+  // {
+  //   id: "tour-guide",
+  //   title: "Tour Guide",
+  //   subtitle: "Individual guiding",
+  //   icon: <MapPin className="h-6 w-6 text-primary" />,
+  // },
 ]
 
 export function StepPartnerType({ selected, onSelect }: StepPartnerTypeProps) {
