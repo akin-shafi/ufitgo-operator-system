@@ -26,9 +26,8 @@ export function AddressInput({ value, country, state, onChange }: Props) {
     setSearching(true)
     const timer = window.setTimeout(async () => {
       try {
-        const input = [query, state].filter(Boolean).join(", ").slice(0, 200)
         const data = await apiClient.get("/operator/onboarding/location/autocomplete", {
-          params: { input, country: countryCode }, signal: controller.signal,
+          params: { input: query.slice(0, 200), country: countryCode, ...(state ? { region: state } : {}) }, signal: controller.signal,
         })
         if (data?.status !== "OK" || !Array.isArray(data.predictions)) throw new Error("Address suggestions are unavailable. You can enter the address manually.")
         if (active) {
@@ -73,7 +72,8 @@ export function AddressInput({ value, country, state, onChange }: Props) {
       className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg focus:ring-2 focus:ring-primary focus:outline-none transition-all" />
     {searching && <p role="status" className="mt-2 text-sm text-gray-600">Searching addresses...</p>}
     {error && <p role="status" className="mt-2 text-sm text-gray-600">{error}</p>}
-    {searched && results.length === 0 && !error && <p role="status" className="mt-2 text-sm text-gray-600">No suggestions found. You can enter the address manually.</p>}
+    {searched && results.length === 0 && !error && <p role="status" className="mt-2 text-sm text-gray-600">No close matches found. Try the street name without the house number, add the town or area, or enter the full address manually.</p>}
+    {results.length > 0 && <p className="mt-2 text-sm text-gray-600">Suggestions may identify only the street. Check the house number and full address before saving.</p>}
     {!countryCode && <p className="mt-2 text-sm text-gray-600">Enter your address manually for this country.</p>}
     <ul id="onboarding-address-suggestions" role="listbox" className="mt-1">
       {results.map((item, index) => <li id={`onboarding-address-option-${index}`} key={item.place_id}

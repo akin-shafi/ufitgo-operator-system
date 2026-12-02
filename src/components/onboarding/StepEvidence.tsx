@@ -2,11 +2,19 @@ import { useEffect, useState } from "react"
 import { onboardingService, type OnboardingFormData } from "../../api/services/auth.service"
 import { Input } from "../common/Input"
 import { SearchableSelect } from "../common/SearchableSelect"
+import { FilePicker } from "../common/FilePicker"
 
 type Document = { id: string; type: string; uploadedAt: string }
 type Candidate = { bankCode: string; accountNumber: string; accountName: string; status: string }
 type Bank = { code: string; name: string }
 type Preview = { bankCode: string; accountNumber: string; accountName: string }
+const documentTypes = [
+  { value: "cac", label: "Business registration (CAC / CR)" },
+  { value: "license", label: "Licence" },
+  { value: "insurance", label: "Insurance" },
+  { value: "id_card", label: "Identity document" },
+  { value: "other", label: "Other" },
+]
 
 function errorText(error: unknown) {
   if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") return error.message
@@ -70,7 +78,7 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
     try {
       const document = await onboardingService.uploadEvidence(type, file)
       setDocuments((current) => [...current, document]); setFile(null); setFileInputKey((value) => value + 1)
-      setNotice("Document saved privately. It is not yet reviewed.")
+      setNotice("Document uploaded and saved securely to your draft.")
     } catch (err) { setError(errorText(err)) } finally { setLoading(false) }
   }
 
@@ -79,7 +87,7 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
     setLoading(true); setError(""); setNotice("")
     try {
       const result = await onboardingService.submitSettlementCandidate(bankCode, accountNumber, preview.accountName)
-      setCandidate(result); setPreview(null); setNotice("Account saved and awaiting review. This does not enable withdrawals.")
+      setCandidate(result); setPreview(null); setNotice("Bank account saved to your draft. It still needs approval before you can receive payouts.")
     } catch (err) {
       setError(errorText(err)); setPreview(null); setPreviewError("Check the account name again before saving.")
     } finally { setLoading(false) }
@@ -97,34 +105,40 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
 
   return (
     <div className="space-y-6">
-      <div><h2 className="text-xl font-bold">Documents and settlement account</h2>
-        <p className="mt-2 text-sm text-gray-600">These details remain pending. Submission and human review will be available later.</p></div>
+      <div><h2 className="text-xl font-bold">Documents and bank details</h2>
+        <p className="mt-2 text-sm text-gray-600">Upload your documents and add your business bank account. Each item is saved to your draft.</p>
+        <p className="mt-2 text-sm text-gray-600">You cannot submit your application yet. Saving these details does not submit it for approval.</p></div>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
       <section className="space-y-3">
         <h3 className="font-semibold">Business documents</h3>
         {(isAffiliate || isDirect) && <div className="rounded-xl border border-border bg-bg p-4 text-sm space-y-2">
-          <p className="font-medium">{isAffiliate ? "Documents for your partnership" : "Your licence documents"}</p>
-          <p>{isAffiliate
-            ? `Upload the licence for ${data?.principalName || "your licensed partner"} under Licence. Under Other, add a letter or agreement confirming your partnership. Please include both company names, the Hajj/Umrah services covered and the dates the authorisation is valid.`
-            : "Upload your company's NAHCON licence under Licence. Please make sure the services covered and validity dates are visible."}</p>
-          <p className="text-fg/60">Upload your own company's CAC certificate under Business registration. We'll review your documents before approval; uploading them does not yet enable publishing.</p>
+          <p className="font-medium">What to upload</p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Business registration (CAC / CR):</strong> Your company's CAC certificate.</li>
+            <li><strong>Licence (optional):</strong> {isAffiliate
+              ? `A licence or approval document for ${data?.principalName || "your licensed partner"}, if available and you have permission to share it. You do not need to obtain their certificate to save your draft.`
+              : "Your company's NAHCON licence or approval document, if available."} Make sure the services covered and expiry date are readable.</li>
+            {isAffiliate && <li><strong>Other (optional):</strong> A partnership letter or agreement, if available. It should show both company names, the services covered and the dates the authorisation is valid.</li>}
+          </ul>
+          <p className="text-fg/60">We'll independently verify the licence number and expiry date you entered in Company Information{isAffiliate ? " and confirm your affiliation" : ""} before approval. An upload alone is not proof of current authorisation.</p>
         </div>}
-        <SearchableSelect label="Document type" value={type} onChange={setType}
-          options={[{ value: "cac", label: "Business registration (CAC / CR)" }, { value: "license", label: "Licence" },
-            { value: "insurance", label: "Insurance" }, { value: "id_card", label: "Identity document" },
-            { value: "other", label: "Other" }]} />
-        <label className="block text-sm">PDF, JPEG or PNG; maximum 5 MB
-          <input key={fileInputKey} type="file" accept=".pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="block mt-1" />
-        </label>
-        <button type="button" disabled={loading} onClick={() => void upload()} className="rounded border px-3 py-2 disabled:opacity-50">Upload document</button>
-        <ul className="text-sm space-y-1">{documents.map((doc) => <li key={doc.id}>{doc.type.replaceAll("_", " ")} — saved {new Date(doc.uploadedAt).toLocaleDateString()}{" "}
+        <p className="text-sm text-gray-600">Choose the document type, select a file, then click Upload document. Repeat for each document.</p>
+        <SearchableSelect label="Document type" value={type} onChange={setType} disabled={loading}
+          options={documentTypes} />
+        <FilePicker key={fileInputKey} label="Document file" file={file} onChange={setFile}
+          accept=".pdf,image/jpeg,image/png" helpText="PDF, JPEG or PNG; maximum 5 MB" disabled={loading} />
+        <button type="button" disabled={loading || !file} onClick={() => void upload()}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast disabled:cursor-not-allowed disabled:opacity-50">Upload document</button>
+        {documents.length > 0 && <p className="text-sm font-medium">Uploaded documents</p>}
+        <ul className="text-sm space-y-1">{documents.map((doc) => <li key={doc.id}>{documentTypes.find((option) => option.value === doc.type)?.label || doc.type.replaceAll("_", " ")} — saved {new Date(doc.uploadedAt).toLocaleDateString()}{" "}
           <button type="button" disabled={loading} className="underline" onClick={() => void remove(doc.id)}>Remove</button></li>)}</ul>
       </section>
       <section className="space-y-2 border-t pt-4">
-        <h3 className="font-semibold">Nigerian settlement account</h3>
-        <p className="text-sm text-gray-600">The account name must match the legal business name. Bank resolution is not approval.</p>
-        {candidate && <p className="text-sm">Current: {candidate.accountName} · {candidate.bankCode} · ••••••{candidate.accountNumber.slice(-4)} · {candidate.status.replaceAll("_", " ")}</p>}
+        <h3 className="font-semibold">Business bank account (Nigeria)</h3>
+        <p className="text-sm text-gray-600">Choose a bank and enter your 10-digit account number. We'll look up the account name so you can check it before saving.</p>
+        <p className="text-sm text-gray-600">Use an account in your registered business name. Saving an account does not approve it for payouts.</p>
+        {candidate && <p className="text-sm">Saved account: {candidate.accountName} · {banks.find((bank) => bank.code === candidate.bankCode)?.name || candidate.bankCode} · ••••••{candidate.accountNumber.slice(-4)} · {candidate.status.replaceAll("_", " ")}</p>}
         <SearchableSelect label="Bank" value={bankCode} disabled={loading || !banks.length} onChange={setBankCode}
           options={[{ value: "", label: "Select a bank" }, ...banks.map((bank) => ({ value: bank.code, label: bank.name }))]} />
         {bankError && <p role="alert" className="text-sm text-red-700">{bankError} <button type="button" className="underline" onClick={() => setBankRetry((n) => n + 1)}>Retry</button></p>}
@@ -133,7 +147,7 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
         {preview && preview.bankCode === bankCode && preview.accountNumber === accountNumber && <p role="status" className="text-sm font-semibold">Account name: {preview.accountName}</p>}
         {previewError && <p role="alert" className="text-sm text-red-700">{previewError} <button type="button" className="underline" onClick={() => setPreviewRetry((n) => n + 1)}>Retry</button></p>}
         <button type="button" disabled={loading || previewLoading || !preview || preview.bankCode !== bankCode || preview.accountNumber !== accountNumber}
-          onClick={() => void resolve()} className="rounded border px-3 py-2 disabled:opacity-50">Save settlement account</button>
+          onClick={() => void resolve()} className="rounded border px-3 py-2 disabled:opacity-50">Save bank account</button>
       </section>
     </div>
   )

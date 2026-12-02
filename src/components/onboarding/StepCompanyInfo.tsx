@@ -34,6 +34,10 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
   const isSaudi = data.country === "Saudi Arabia"
   const isNigeria = data.country === "Nigeria"
   const isGuide = data.partnerType === "tour-guide"
+  const today = new Date()
+  const todayDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+  const licenceExpiry = data.licenceRelationship === "direct" ? data.nahconLicenceExpiry :
+    data.licenceRelationship === "affiliate" ? data.principalLicenceExpiry : ""
 
   const toggleExpertise = (option: string) => {
     const current = data.guideExpertise || []
@@ -207,25 +211,35 @@ export function StepCompanyInfo({ data, update }: StepCompanyInfoProps) {
                       onChange={(value) => {
                         if (value === "" || value === "direct" || value === "affiliate") update({ licenceRelationship: value })
                       }} />
-                    {data.licenceRelationship === "direct" && <Input label="Your NAHCON Licence Number *"
+                    {data.licenceRelationship === "direct" && <div className="grid gap-4 sm:grid-cols-2 [&>div]:mb-0">
+                      <Input label="Your NAHCON Licence Number *"
                       value={data.nahconLicense} maxLength={200} placeholder="As shown on your licence"
-                      onChange={(event) => update({ nahconLicense: event.target.value })} />}
+                      onChange={(event) => update({ nahconLicense: event.target.value })} />
+                      <Input label="Your Licence Expiry Date *" type="date" value={data.nahconLicenceExpiry}
+                        onChange={(event) => update({ nahconLicenceExpiry: event.target.value })} />
+                    </div>}
                     {data.licenceRelationship === "affiliate" && <>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Input label="Licensed Partner's Company Name *" value={data.principalName} maxLength={200}
                           placeholder="Company name on their licence"
                           onChange={(event) => update({ principalName: event.target.value })} />
                         <Input label="Partner's NAHCON Licence Number *" value={data.principalLicence} maxLength={200}
-                          placeholder="Licence number on their certificate"
+                          placeholder="Partner's licence reference"
                           onChange={(event) => update({ principalLicence: event.target.value })} />
+                        <Input label="Partner's Licence Expiry Date *" type="date" value={data.principalLicenceExpiry}
+                          onChange={(event) => update({ principalLicenceExpiry: event.target.value })} />
                       </div>
                       <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-fg/80 space-y-2">
-                        <p>Next, we'll ask you to upload your partner's licence and a letter or agreement confirming you can work with them.
-                          It should show the Hajj and/or Umrah services covered and the dates the authorisation is valid.</p>
-                        <p>We'll review these documents before approving your application. Your business will be identified as an affiliate, not a direct licence holder.
+                        <p>Enter your licensed partner's licence number and expiry date. If you have a licence copy or partnership letter, you can upload it later, but these uploads are optional.</p>
+                        <p>We'll independently check your partner's licence and confirm your affiliation before approval. Your business will be identified as an affiliate, not a direct licence holder.
                           Use your own business details in the registration section above.</p>
                       </div>
                     </>}
+                    {data.licenceRelationship === "direct" && <p className="text-sm text-fg/60">
+                      We'll independently check your licence details before approval. You can upload a licence or approval document later if you have one; this upload is optional.
+                    </p>}
+                    {licenceExpiry && licenceExpiry < todayDate &&
+                      <p role="status" className="text-sm text-amber-700">This expiry date is in the past. You can save your draft, but we'll need to confirm current authorisation before approval.</p>}
                     {!data.licenceRelationship && <p className="text-sm text-fg/60">
                       Choose the option that fits your business to continue. Any licence details you've already saved will be kept.
                     </p>}

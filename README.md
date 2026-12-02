@@ -25,6 +25,30 @@ Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
 
+Document uploads use the reusable `FilePicker`: a styled, keyboard-accessible
+file control with a selected filename, change-file action and format guidance.
+Selection and document type are locked during requests. Successful uploads
+reset the picker; failures retain the file for retry.
+
+Nigerian tour operators enter a licence number and expiry date, or their licensed
+partner's number and expiry date. Direct and partner dates save independently
+and restore with drafts. Licence/approval uploads and partnership evidence are
+optional; applicants do not need to obtain a principal's certificate. Expired
+dates show a warning but do not prevent draft saving. Manual licence and
+affiliation verification remains necessary before approval; this update does
+not implement submission or review decisions. Deploy the operator API first.
+
+The documents step uses plain-language upload instructions and separate
+document-type checklists for direct licence holders and affiliated businesses.
+It calls the settlement candidate a business bank account and explicitly states
+that saved items remain draft data: submission is not yet available and bank
+accounts are not approved for payouts merely by saving them.
+
+Office address search sends the selected state/region separately from the typed
+address. Suggestions may identify only a street: applicants should confirm the
+house number before saving. Missing matches never prevent manual address entry.
+Deploy the region-aware User API, then the operator API, then the portal.
+
 Director First Name and Director Last Name are saved separately. Older full
 names are retained and shown for confirmation rather than automatically split.
 Deploy the operator API accepting these draft fields before the portal.

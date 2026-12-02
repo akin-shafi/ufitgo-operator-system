@@ -20,17 +20,18 @@ type Draft = {
   directorFirstName: string; directorLastName: string
   directorWhatsApp: string; contactPersonName: string; description: string
   licenceRelationship: OnboardingFormData["licenceRelationship"]; principalName: string; principalLicence: string
+  nahconLicenceExpiry: string; principalLicenceExpiry: string
 }
 
 function draftFromForm(data: OnboardingFormData): Draft {
   const { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
     transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
     guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName, description,
-    licenceRelationship, principalName, principalLicence } = data
+    licenceRelationship, principalName, principalLicence, nahconLicenceExpiry, principalLicenceExpiry } = data
   return { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
     nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
     guideExperience, guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName, description,
-    licenceRelationship, principalName, principalLicence }
+    licenceRelationship, principalName, principalLicence, nahconLicenceExpiry, principalLicenceExpiry }
 }
 
 function message(error: unknown): string {
@@ -84,6 +85,8 @@ export default function SignupScreen() {
           directorFirstName: saved.directorFirstName ?? "", directorLastName: saved.directorLastName ?? "",
           licenceRelationship: saved.licenceRelationship ?? "", principalName: saved.principalName ?? "",
           principalLicence: saved.principalLicence ?? "",
+          nahconLicenceExpiry: saved.nahconLicenceExpiry ?? "",
+          principalLicenceExpiry: saved.principalLicenceExpiry ?? "",
           partnerType: account.partnerType, email: account.email,
           directorPhone: saved.directorPhone ?? searchParams.get("wa_phone") ?? previous.directorPhone,
           password: "", confirmPassword: "",

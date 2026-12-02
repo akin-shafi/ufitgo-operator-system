@@ -18,6 +18,8 @@ export const onboardingSchema = z
 
     // Type-specific
     nahconLicense: z.string().optional(),
+    nahconLicenceExpiry: z.string().optional(),
+    principalLicenceExpiry: z.string().optional(),
     capacity: z.string().optional(),
     transportReg: z.string().optional(),
     fleetSize: z.string().optional(),
