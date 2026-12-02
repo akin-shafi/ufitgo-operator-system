@@ -20,10 +20,30 @@ requests do not extend a session. Logout clears local credentials immediately
 and attempts server revocation; if the network is unavailable, the server
 session expires at its existing deadline. All sessions have a seven-day absolute
 maximum. Unsaved form edits are not auto-saved on expiry.
+Onboarding field edits are instead saved as described below; an expired session
+cannot write to the server.
 
 Run `npm run test:onboarding` for timeout, cross-tab and onboarding regressions.
 
 ## Onboarding controls
+
+Continue validates the visible required company/contact fields for the selected
+partner type, country and direct/affiliate licence relationship. Licence expiry
+must be a complete calendar date; past dates warn without implying approval.
+Optional fields remain optional, but supplied year/phone values must be valid.
+Errors are listed in a focused, accessible summary. Save draft remains available
+for incomplete applications and does not advance to the next step.
+
+After email verification, changes autosave to the account after 750 ms of
+inactivity, using serialized versioned writes. An account-scoped browser recovery
+copy protects edits made immediately before refresh or navigation, without
+storing passwords, verification codes, identity numbers, bank details or files.
+It is cleared after the matching server save. Reopening loads saved fields and
+resumes at the first incomplete step. Different browser/server versions require
+an explicit choice before saving, rather than silently overwriting either copy.
+Storage/network failures show a warning and a Save draft retry. Cross-device
+restoration requires a successful server save; browser-only recovery is limited
+to the same browser and account. This change requires no new API or migration.
 
 Document uploads use the reusable `FilePicker`: a styled, keyboard-accessible
 file control with a selected filename, change-file action and format guidance.

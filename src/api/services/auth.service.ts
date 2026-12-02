@@ -120,6 +120,17 @@ export const initialOnboardingData: OnboardingFormData = {
   confirmPassword: "",
 }
 
+export type OnboardingDraft = Omit<OnboardingFormData,
+  "partnerType" | "rcNumber" | "directorNin" | "email" | "phone" | "password" | "confirmPassword"> & { cacNumber: string }
+
+type OnboardingAccount = {
+  id: number
+  email: string
+  partnerType: OnboardingFormData["partnerType"]
+  onboardingRestricted: boolean
+  onboardingEmailVerified: boolean
+}
+
 export const onboardingService = {
   createAccount: (email: string, password: string, partnerType: OnboardingFormData["partnerType"]) =>
     apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType, browserSession: true }),
@@ -128,12 +139,12 @@ export const onboardingService = {
 
   verifyEmail: (code: string) => apiClient.post("/operator/onboarding/account/verify-email", { code }),
 
-  currentAccount: () => apiClient.get("/operator/auth/me"),
+  currentAccount: () => apiClient.get<unknown, OnboardingAccount>("/operator/auth/me"),
 
-  getDraft: () => apiClient.get("/operator/onboarding/application"),
+  getDraft: () => apiClient.get<unknown, { version: number; draft: Partial<OnboardingDraft> }>("/operator/onboarding/application"),
 
   saveDraft: (version: number | null, draft: Record<string, string | string[]>) =>
-    apiClient.put("/operator/onboarding/application", { version, draft }),
+    apiClient.put<unknown, { version: number }>("/operator/onboarding/application", { version, draft }),
 
   listEvidence: () => apiClient.get("/operator/onboarding/documents"),
   removeEvidence: (id: string) => apiClient.delete(`/operator/onboarding/documents/${encodeURIComponent(id)}`),
