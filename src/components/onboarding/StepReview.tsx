@@ -78,6 +78,9 @@ export function StepReview({ data, agreed, onAgreedChange }: StepReviewProps) {
           </>
         ) : <ReviewRow label="Director Name" value={data.directorName} />)}
         <ReviewRow label="Phone" value={data.directorPhone} />
+        <ReviewRow label="Contact Person" value={data.contactPersonName} />
+        <ReviewRow label="Contact Person Phone" value={data.contactPersonPhone} />
+        <ReviewRow label="Same as director" value={data.contactSameAsDirector ? "Yes" : "No"} />
         <ReviewRow label="WhatsApp" value={data.directorWhatsApp} />
         <ReviewRow label="Email" value={data.email} />
         <ReviewRow label="National ID / Iqama" value={data.directorNin} />

@@ -38,6 +38,9 @@ export const onboardingSchema = z
     directorLastName: z.string().max(200).optional(),
     directorPhone: z.string().min(1, "Phone number is required"),
     directorWhatsApp: z.string().optional(),
+    contactPersonName: z.string().max(200).optional(),
+    contactPersonPhone: z.string().max(200).optional(),
+    contactSameAsDirector: z.boolean().optional(),
     directorNin: z.string().optional(),
     description: z.string().optional(),
 

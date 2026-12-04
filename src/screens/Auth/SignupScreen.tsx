@@ -10,7 +10,7 @@ import { StepCompanyInfo } from "../../components/onboarding/StepCompanyInfo"
 import { StepDirectorInfo } from "../../components/onboarding/StepDirectorInfo"
 import { StepAuthCredentials } from "../../components/onboarding/StepAuthCredentials"
 import { StepEvidence } from "../../components/onboarding/StepEvidence"
-import { onboardingService, initialOnboardingData, type OnboardingFormData, type OnboardingDraft } from "../../api/services/auth.service"
+import { onboardingService, initialOnboardingData, inferContactSameAsDirector, type OnboardingFormData, type OnboardingDraft } from "../../api/services/auth.service"
 import { validateOnboardingStep, type OnboardingIssue } from "../../components/onboarding/validation"
 
 type Draft = OnboardingDraft
@@ -18,11 +18,13 @@ type Draft = OnboardingDraft
 function draftFromForm(data: OnboardingFormData): Draft {
   const { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, yearEstablished, nahconLicense, capacity,
     transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages, guideExperience,
-    guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName, description,
+    guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName,
+    contactPersonPhone, contactSameAsDirector, description,
     licenceRelationship, principalName, principalLicence, nahconLicenceExpiry, principalLicenceExpiry } = data
   return { companyName, tradingName, country, businessType, state, serviceTypes, officeAddress, cacNumber: data.rcNumber, yearEstablished,
     nahconLicense, capacity, transportReg, fleetSize, telecomPermit, supportedNetworks, guideLanguages,
-    guideExperience, guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName, description,
+    guideExperience, guideExpertise, directorTitle, directorName, directorFirstName, directorLastName, directorPhone, directorWhatsApp, contactPersonName,
+    contactPersonPhone, contactSameAsDirector, description,
     licenceRelationship, principalName, principalLicence, nahconLicenceExpiry, principalLicenceExpiry }
 }
 
@@ -107,8 +109,12 @@ export default function SignupScreen() {
               !parsed.draft || typeof parsed.draft !== "object" || Array.isArray(parsed.draft)) throw new Error("Invalid recovery data")
             const allowed = draftFromForm(initialOnboardingData)
             const entries = Object.entries(parsed.draft)
-            if (entries.some(([key, value]) => !Object.hasOwn(allowed, key) || (Array.isArray(allowed[key as keyof Draft]) ?
-              !Array.isArray(value) || value.some((entry) => typeof entry !== "string") : typeof value !== "string"))) throw new Error("Invalid recovery fields")
+            if (entries.some(([key, value]) => !Object.hasOwn(allowed, key) ||
+              (key === "contactSameAsDirector" ? typeof value !== "boolean" :
+                Array.isArray(allowed[key as keyof Draft]) ?
+                  !Array.isArray(value) || value.some((entry) => typeof entry !== "string") : typeof value !== "string"))) {
+              throw new Error("Invalid recovery fields")
+            }
             if (parsed.version === version.current) {
               restored = { ...restored, ...parsed.draft }
               recovered = true
@@ -127,6 +133,8 @@ export default function SignupScreen() {
           state: saved.state ?? "", serviceTypes: saved.serviceTypes ?? [],
           businessType: saved.businessType ?? "",
           contactPersonName: saved.contactPersonName ?? "",
+          contactPersonPhone: saved.contactPersonPhone ?? "",
+          contactSameAsDirector: inferContactSameAsDirector(saved),
           directorFirstName: saved.directorFirstName ?? "", directorLastName: saved.directorLastName ?? "",
           licenceRelationship: saved.licenceRelationship ?? "", principalName: saved.principalName ?? "",
           principalLicence: saved.principalLicence ?? "",

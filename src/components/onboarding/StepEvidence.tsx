@@ -83,6 +83,10 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
   }
 
   const resolve = async () => {
+    if (data?.partnerType === "tour-operator" && !documents.some(document => document.type === "cac")) {
+      setError("Upload your CAC / business registration certificate before saving bank details.")
+      return
+    }
     if (!preview || preview.bankCode !== bankCode || preview.accountNumber !== accountNumber) return
     setLoading(true); setError(""); setNotice("")
     try {
@@ -127,7 +131,7 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
         <SearchableSelect label="Document type" value={type} onChange={setType} disabled={loading}
           options={documentTypes} />
         <FilePicker key={fileInputKey} label="Document file" file={file} onChange={setFile}
-          accept=".pdf,image/jpeg,image/png" helpText="PDF, JPEG or PNG; maximum 5 MB" disabled={loading} />
+          accept=".pdf,.jpg,.jpeg,.png" helpText="PDF, JPG, JPEG or PNG; maximum 2 MB per document" disabled={loading} />
         <button type="button" disabled={loading || !file} onClick={() => void upload()}
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast disabled:cursor-not-allowed disabled:opacity-50">Upload document</button>
         {documents.length > 0 && <p className="text-sm font-medium">Uploaded documents</p>}

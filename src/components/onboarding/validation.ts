@@ -56,7 +56,7 @@ export function validateOnboardingStep(data: OnboardingFormData, step: 3 | 4): O
     }
     required("directorPhone", data.partnerType === "tour-guide" ? "Phone Number" : "Director Phone")
     for (const [field, label] of [["directorPhone", data.partnerType === "tour-guide" ? "Phone Number" : "Director Phone"],
-      ["directorWhatsApp", "Contact Person WhatsApp"]] as const) {
+      ["directorWhatsApp", "Contact Person WhatsApp"], ["contactPersonPhone", "Contact Person Phone"]] as const) {
       const value = data[field]
       if (!value) continue
       const number = value.replace(/[\s().-]/g, "")

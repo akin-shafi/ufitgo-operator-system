@@ -71,6 +71,8 @@ export type OnboardingFormData = {
   directorPhone: string
   directorWhatsApp: string
   contactPersonName: string
+  contactPersonPhone: string
+  contactSameAsDirector: boolean
   directorNin: string
   description: string
   // Step 4 - Auth Credentials
@@ -112,6 +114,8 @@ export const initialOnboardingData: OnboardingFormData = {
   directorPhone: "",
   directorWhatsApp: "",
   contactPersonName: "",
+  contactPersonPhone: "",
+  contactSameAsDirector: false,
   directorNin: "",
   description: "",
   email: "",
@@ -121,7 +125,23 @@ export const initialOnboardingData: OnboardingFormData = {
 }
 
 export type OnboardingDraft = Omit<OnboardingFormData,
-  "partnerType" | "rcNumber" | "directorNin" | "email" | "phone" | "password" | "confirmPassword"> & { cacNumber: string }
+  "partnerType" | "rcNumber" | "directorNin" | "email" | "phone" | "password" | "confirmPassword" |
+  "contactPersonPhone" | "contactSameAsDirector"> & {
+    cacNumber: string
+    contactPersonPhone?: string
+    contactSameAsDirector?: boolean
+  }
+
+export function inferContactSameAsDirector(draft: Partial<OnboardingDraft>): boolean {
+  if (typeof draft.contactSameAsDirector === "boolean") return draft.contactSameAsDirector
+  const directorName = [draft.directorFirstName, draft.directorLastName].filter(Boolean).join(" ").trim() ||
+    draft.directorName?.trim() || ""
+  const contactName = draft.contactPersonName?.trim() || ""
+  return !!directorName && !!contactName &&
+    contactName.toLocaleLowerCase() === directorName.toLocaleLowerCase() &&
+    [draft.contactPersonPhone, draft.directorWhatsApp]
+      .every((phone) => !phone || phone === draft.directorPhone)
+}
 
 type OnboardingAccount = {
   id: number
@@ -143,12 +163,18 @@ export const onboardingService = {
 
   getDraft: () => apiClient.get<unknown, { version: number; draft: Partial<OnboardingDraft> }>("/operator/onboarding/application"),
 
-  saveDraft: (version: number | null, draft: Record<string, string | string[]>) =>
+  saveDraft: (version: number | null, draft: OnboardingDraft) =>
     apiClient.put<unknown, { version: number }>("/operator/onboarding/application", { version, draft }),
 
   listEvidence: () => apiClient.get("/operator/onboarding/documents"),
   removeEvidence: (id: string) => apiClient.delete(`/operator/onboarding/documents/${encodeURIComponent(id)}`),
   uploadEvidence: (type: string, file: File) => {
+    const extension = file.name.split(".").pop()?.toLowerCase()
+    const mime = extension === "pdf" ? "application/pdf" : extension === "png" ? "image/png"
+      : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : null
+    if (!file.size || file.size > 2 * 1024 * 1024 || !mime || mime !== file.type) {
+      return Promise.reject(new Error("Choose a non-empty PDF, JPG, JPEG or PNG up to 2 MB."))
+    }
     const data = new FormData()
     data.append("type", type)
     data.append("file", file)

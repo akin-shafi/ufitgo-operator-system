@@ -67,6 +67,18 @@ Document uploads use the reusable `FilePicker`: a styled, keyboard-accessible
 file control with a selected filename, change-file action and format guidance.
 Selection and document type are locked during requests. Successful uploads
 reset the picker; failures retain the file for retry.
+Files must be non-empty PDF, JPG/JPEG or PNG, no larger than 2 MiB each,
+with matching filename and MIME type. The API independently checks file content,
+normalizes documents and, when `ONBOARDING_ANTIVIRUS_SCAN_ENABLED` is enabled,
+requires private ClamAV scans before storage. The API environment guide temporarily
+sets it to false; this skips antivirus only, not type/content validation.
+Enabled scanner failures return a temporary error rather than accepting files.
+The Operator API now stores encrypted evidence in private Cloudflare R2,
+not database blobs. Configure its `PRIVATE_OBJECT_STORAGE_*` variables and
+migrate existing evidence using the Operator API README before resuming uploads
+or downloads. The portal continues using authenticated API routes, not asset URLs.
+Tour operators must upload their CAC/business-registration certificate before
+saving bank details. Licence and other supporting uploads remain optional.
 
 Nigerian tour operators enter a licence number and expiry date, or their licensed
 partner's number and expiry date. Direct and partner dates save independently
@@ -100,10 +112,18 @@ local numbers allow up to 11 digits, Saudi local numbers 10, international
 is removed on input; older saved values are shown without truncation. Empty or
 short draft numbers remain saveable. The operator API enforces the same limits.
 
-The contact step groups Contact Person Name before Contact Person WhatsApp.
-The name is saved separately from the director's name. The read-only login email
-is omitted here and remains visible in the signed-in header. Deploy the operator
-API accepting `contactPersonName` before this portal update; no migration is needed.
+The contact step includes an optional Contact Person Name, separate Contact
+Person Phone, the existing Contact Person WhatsApp, and a Same as director
+toggle. Draft JSON preserves optional `contactPersonPhone` as a string and
+`contactSameAsDirector` as a boolean; both fields are stored in JSONB and need
+no migration. Legacy drafts missing these fields remain valid. The portal
+preserves custom contact names and infers same-as only when the saved contact
+and director names match and any saved contact phone/WhatsApp agrees with the
+director phone. Deploy the operator API accepting these fields before this
+portal update. This alignment changes neither browser-session policy nor
+submission/review availability; onboarding remains a draft-only flow.
+The read-only login email is omitted from the contact step and remains visible
+in the signed-in header.
 
 The contact step does not ask for a free-text service description. Descriptions
 already saved in older drafts are preserved when continuing onboarding.

@@ -79,6 +79,22 @@ export function StepDirectorInfo({ data, update }: StepDirectorInfoProps) {
             placeholder="Full name of your contact person"
             maxLength={200}
           />
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+              checked={data.contactSameAsDirector}
+              onChange={(e) => update({ contactSameAsDirector: e.target.checked })}
+            />
+            Same as director
+          </label>
+          <OnboardingPhoneInput
+            label="Contact Person Phone"
+            value={data.contactPersonPhone}
+            country={data.country}
+            onChange={(contactPersonPhone) => update({ contactPersonPhone })}
+            placeholder={phonePlaceholder}
+          />
           <OnboardingPhoneInput
             label="Contact Person WhatsApp"
             value={data.directorWhatsApp}
