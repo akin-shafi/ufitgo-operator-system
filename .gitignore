@@ -13,6 +13,9 @@
 
 # production
 /build
+/dist/
+/coverage/
+.DS_Store
 
 # debug
 npm-debug.log*
@@ -22,6 +25,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
