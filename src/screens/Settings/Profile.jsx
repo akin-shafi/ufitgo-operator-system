@@ -11,6 +11,7 @@ import { DashboardLayout } from "../../components/layout/DashboardLayout"
 export const SettingsScreen = () => {
   const { operator: user, updateOperator: updateUser } = useAuth()
   const [activeTab, setActiveTab] = useState("profile")
+  const businessNameLocked = user?.verificationStatus === "approved"
 
   const [profileData, setProfileData] = useState({
     firstName: user?.firstName || "",
@@ -133,8 +134,14 @@ export const SettingsScreen = () => {
                 label="Company Name"
                 value={profileData.companyName}
                 onChange={(e) => setProfileData({ ...profileData, companyName: e.target.value })}
+                disabled={businessNameLocked}
                 required
               />
+              {businessNameLocked && (
+                <p className="-mt-3 mb-4 text-xs text-gray-500">
+                  Your business name is verified against your CAC certificate and can&apos;t be changed here. To change it, contact UfitGo support with your updated CAC certificate.
+                </p>
+              )}
 
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-gray-700">Stock Status (FX Directory)</label>
