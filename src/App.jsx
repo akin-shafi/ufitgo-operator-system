@@ -25,9 +25,7 @@ import BookingsScreen from "./screens/Bookings/BookingsScreen.jsx"
 import BookingDetailsScreen from "./screens/Bookings/BookingDetailsScreen.jsx"
 import SharedDocumentsScreen from "./screens/Bookings/SharedDocumentsScreen.jsx"
 import VerificationScreen from "./screens/Verification/VerificationScreen.jsx"
-import FinancialScreen from "./screens/Financial/FinancialScreen.jsx"
 import CommissionsScreen from "./screens/Financial/CommissionsScreen.jsx"
-import SettlementSetupScreen from "./screens/Settlement/SettlementSetupScreen.jsx"
 import SettingsScreen from "./screens/Settings/SettingsScreen.jsx"
 import Profile from "./screens/Settings/Profile.jsx"
 import PolicyAgreementScreen from "./screens/Settings/PolicyAgreementScreen.jsx"
@@ -69,9 +67,7 @@ function App() {
                 <Route path="/bookings/:id" element={<BookingDetailsScreen />} />
                 <Route path="/shared-documents" element={<SharedDocumentsScreen />} />
                 <Route path="/verification" element={<VerificationScreen />} />
-                <Route path="/financial" element={<FinancialScreen />} />
                 <Route path="/financial/commissions" element={<CommissionsScreen />} />
-                <Route path="/settlement/setup" element={<SettlementSetupScreen />} />
                 <Route path="/settings" element={<SettingsScreen />} />
                 <Route path="/settings/profile" element={<Profile />} />
                 <Route path="/policy-drafts" element={<PolicyDraftsScreen />} />

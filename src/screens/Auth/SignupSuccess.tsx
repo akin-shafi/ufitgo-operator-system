@@ -2,7 +2,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckCircle, ArrowRight, MessageCircle, CreditCard } from "lucide-react"
+import { CheckCircle, ArrowRight, MessageCircle, Smartphone } from "lucide-react"
 import { Button } from "../../components/common/Button"
 import { useNavigate } from "react-router-dom"
 
@@ -61,24 +61,14 @@ export default function SignupSuccess() {
           </div>
         ) : (
           <div className="mb-8 space-y-4">
-            <p className="opacity-70">
-              We've sent your virtual account details via email. Fund your wallet to start creating packages.
-            </p>
-
-            {/* Settlement Account CTA */}
+            {/* Payout setup and withdrawals are only available in the mobile app. */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
-              <CreditCard className="w-10 h-10 mx-auto text-primary mb-3" />
-              <h3 className="font-semibold text-lg mb-2">Set Up Your Settlement Account</h3>
-              <p className="text-sm opacity-70 mb-4">
-                Add your bank account to receive payouts from bookings. You can do this now or later from your dashboard.
+              <Smartphone className="w-10 h-10 mx-auto text-primary mb-3" />
+              <h3 className="font-semibold text-lg mb-2">Payouts are managed in the UfitGo Partners app</h3>
+              <p className="text-sm opacity-70">
+                To keep your money secure, your settlement bank account, wallet and withdrawals are only available in the
+                UfitGo Partners mobile app on your approved phone.
               </p>
-              <Button
-                onClick={() => navigate("/settlement/setup")}
-                className="w-full"
-              >
-                Set Up Settlement Account
-                <ArrowRight className="ml-2" size={18} />
-              </Button>
             </div>
           </div>
         )}

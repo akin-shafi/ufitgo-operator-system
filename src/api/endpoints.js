@@ -70,11 +70,9 @@ export const ENDPOINTS = {
   },
 
   FINANCIAL: {
-    WITHDRAWAL_BALANCE: "/operator/wallet/withdrawals/balance",
     SUMMARY: "/operator/wallet/payment-stats",
     TRANSACTIONS: "/operator/wallet/transactions",
     TRANSACTIONS_FILTERED: "/operator/wallet/transactions/filtered",
-    REQUEST_PAYOUT: "/operator/wallet/payout",
   },
   COMMISSIONS: {
     SUMMARY: "/operator/commissions/summary",
@@ -82,9 +80,5 @@ export const ENDPOINTS = {
     CONFIG: "/operator/commissions/config",
     POLICY_STATUS: "/operator/commissions/policy/status",
     POLICY_ACKNOWLEDGE: "/operator/commissions/policy/acknowledge",
-  },
-  SETTLEMENT: {
-    BANK_ACCOUNT: "/operator/bank-account",
-    SETUP: "/operator/settlement/setup",
   },
 }

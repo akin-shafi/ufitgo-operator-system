@@ -7,7 +7,6 @@ const navigation = [
   { name: "Bookings", href: "/bookings", icon: "👤" },
   { name: "Traveller Documents", href: "/shared-documents", icon: "📄" },
   { name: "Verification", href: "/verification", icon: "🛡️" },
-  { name: "Payments", href: "/financial", icon: "💰" },
   { name: "Commissions", href: "/financial/commissions", icon: "🤝" },
   { name: "Promos & Discounts", href: "/promos", icon: "🏷️" },
   { name: "Policy reviews", href: "/policy-drafts", icon: "📝" },

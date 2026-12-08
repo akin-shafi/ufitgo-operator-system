@@ -10,7 +10,6 @@ import { Button } from "../../components/common/Button"
 import { tierService } from "../../api/services/tier.service.js"
 import { bookingsService } from "../../api/services/bookings.service.js"
 import { packagesService } from "../../api/services/packages.service.js"
-import { settlementService } from "../../api/services/settlement.service.js"
 import { verificationService } from "../../api/services/verification.service.js"
 import { useAuth } from "../../context/AuthContext"
 
@@ -23,7 +22,6 @@ export default function DashboardScreen() {
   const [documentVerification, setDocumentVerification] = useState(null)
   const [bookings, setBookings] = useState([])
   const [packages, setPackages] = useState([])
-  const [hasBankAccount, setHasBankAccount] = useState(false)
 
   useEffect(() => {
     fetchDashboardData()
@@ -39,7 +37,6 @@ export default function DashboardScreen() {
         packagesData,
         trustScoreData,
         performanceData,
-        bankData,
         documentData,
       ] = await Promise.allSettled([
         tierService.getTierInfo(),
@@ -47,7 +44,6 @@ export default function DashboardScreen() {
         packagesService.getAll(),
         tierService.getTrustScore(),
         tierService.getPerformance(),
-        settlementService.getBankAccount(),
         verificationService.getDocuments(),
       ])
 
@@ -91,10 +87,6 @@ export default function DashboardScreen() {
             ? performanceData.value.data || performanceData.value
             : null,
       })
-
-      if (bankData.status === "fulfilled" && bankData.value) {
-        setHasBankAccount(true)
-      }
     } catch (error) {
       console.error("Failed to fetch dashboard data:", error)
     } finally {
@@ -124,22 +116,6 @@ export default function DashboardScreen() {
 
   return (
     <DashboardLayout title="Dashboard">
-      {/* Settlement Account Prompt */}
-      {!hasBankAccount && (
-        <div className="mb-6 bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">🏦</span>
-            <div>
-              <p className="font-semibold">Set Up Your Settlement Account</p>
-              <p className="text-sm opacity-70">Add your bank account to receive payouts from bookings.</p>
-            </div>
-          </div>
-          <Button onClick={() => navigate("/settlement/setup")} size="sm">
-            Set Up
-          </Button>
-        </div>
-      )}
-
       {/* Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <StatCard title="Total Bookings" value={totalBookings} subtitle="All time" icon="📅" to="/bookings" />
