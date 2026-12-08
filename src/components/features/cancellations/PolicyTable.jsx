@@ -1,13 +1,15 @@
 import { bandRows } from "../../../api/services/cancellation.service"
 
-export function PolicyTable({ title, bands }) {
+export function PolicyTable({ bands }) {
   return (
-    <div className="rounded-xl border border-border bg-card px-4 pt-3 pb-1">
-      <h4 className="pb-2 text-base font-bold text-fg">{title}</h4>
-      {bandRows(bands).map((row) => (
-        <div key={row.key} className="flex items-center justify-between border-t border-border py-2.5 text-sm">
-          <span className="text-fg/65">{row.days} before</span>
-          <span className="font-semibold text-fg">{row.refund}</span>
+    <div className="rounded-xl border border-border bg-card px-4">
+      {bandRows(bands).map((row, index) => (
+        <div
+          key={row.key}
+          className={`flex items-center justify-between py-3.5 text-sm ${index > 0 ? "border-t border-border" : ""}`}
+        >
+          <span className="text-fg">{row.days}</span>
+          <span className="font-bold text-fg">{row.refund}</span>
         </div>
       ))}
     </div>

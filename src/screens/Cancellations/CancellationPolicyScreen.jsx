@@ -89,7 +89,7 @@ export default function CancellationPolicyScreen() {
                 ))}
               </div>
             )}
-            <PolicyTable title={TABLE_LABELS[selected] ?? "Your packages"} bands={status.policy.tables[selected ?? "standard"]} />
+            <PolicyTable bands={status.policy.tables[selected ?? "standard"]} />
 
             {status.policy.operatorText && (
               <p className="whitespace-pre-line text-sm leading-6 text-fg/70">{status.policy.operatorText}</p>
