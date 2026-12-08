@@ -34,6 +34,9 @@ import { PromosScreen } from "./components/features/promos/PromosScreen.jsx"
 import { CreatePromoScreen } from "./components/features/promos/CreatePromoScreen.jsx"
 import PolicyDraftsScreen from "./screens/Settings/PolicyDraftsScreen.jsx"
 import PolicyDraftReviewScreen from "./screens/Settings/PolicyDraftReviewScreen.jsx"
+import CancellationsScreen from "./screens/Cancellations/CancellationsScreen.jsx"
+import CancellationPolicyScreen from "./screens/Cancellations/CancellationPolicyScreen.jsx"
+import RecordRefundScreen from "./screens/Cancellations/RecordRefundScreen.jsx"
 
 function App() {
   return (
@@ -72,6 +75,9 @@ function App() {
                 <Route path="/settings/profile" element={<Profile />} />
                 <Route path="/policy-drafts" element={<PolicyDraftsScreen />} />
                 <Route path="/policy-drafts/:id" element={<PolicyDraftReviewScreen />} />
+                <Route path="/cancellations" element={<CancellationsScreen />} />
+                <Route path="/cancellations/policy" element={<CancellationPolicyScreen />} />
+                <Route path="/cancellations/:bookingId/record" element={<RecordRefundScreen />} />
                 <Route path="/pta-requests" element={<PTARequestsScreen />} />
                 <Route path="/promos" element={<PromosScreen />} />
                 <Route path="/promos/create" element={<CreatePromoScreen />} />

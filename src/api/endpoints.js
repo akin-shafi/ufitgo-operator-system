@@ -81,4 +81,10 @@ export const ENDPOINTS = {
     POLICY_STATUS: "/operator/commissions/policy/status",
     POLICY_ACKNOWLEDGE: "/operator/commissions/policy/acknowledge",
   },
+  CANCELLATIONS: {
+    POLICY: "/operator/cancellation-policy",
+    AGREE: "/operator/cancellation-policy/agree",
+    LIST: "/operator/cancellations",
+    OUTCOME: (bookingId) => `/operator/cancellations/${bookingId}/outcome`,
+  },
 }

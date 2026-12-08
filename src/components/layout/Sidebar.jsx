@@ -5,6 +5,7 @@ const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: "📊" },
   { name: "Packages", href: "/packages", icon: "📦" },
   { name: "Bookings", href: "/bookings", icon: "👤" },
+  { name: "Cancellations", href: "/cancellations", icon: "↩️" },
   { name: "Traveller Documents", href: "/shared-documents", icon: "📄" },
   { name: "Verification", href: "/verification", icon: "🛡️" },
   { name: "Commissions", href: "/financial/commissions", icon: "🤝" },

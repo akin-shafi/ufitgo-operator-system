@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import { DashboardLayout } from "../../components/layout/DashboardLayout"
 import { StatCard } from "../../components/features/dashboard/StatCard"
 import { AccountStatusCard } from "../../components/features/dashboard/AccountStatusCard"
+import { CancellationReminderBanner } from "../../components/features/cancellations/CancellationReminderBanner"
 import { Spinner } from "../../components/common/Spinner"
 import { Button } from "../../components/common/Button"
 import { tierService } from "../../api/services/tier.service.js"
@@ -116,6 +117,8 @@ export default function DashboardScreen() {
 
   return (
     <DashboardLayout title="Dashboard">
+      <CancellationReminderBanner />
+
       {/* Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <StatCard title="Total Bookings" value={totalBookings} subtitle="All time" icon="📅" to="/bookings" />
