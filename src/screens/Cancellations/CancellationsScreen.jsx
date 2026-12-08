@@ -71,7 +71,8 @@ export default function CancellationsScreen() {
                   <div>
                     <p className="font-semibold text-fg">{bookingRef}</p>
                     <p className="mt-1 text-sm text-fg/65">
-                      {row.packageName ?? "Package"} · cancelled {shortDate(row.cancelledAt)}, {row.daysBeforeDeparture} days before departure
+                      {row.packageName ?? "Package"} · cancelled {shortDate(row.cancelledAt)},{" "}
+                      {row.departureDateUnknown ? "before the departure date was confirmed" : `${row.daysBeforeDeparture} days before departure`}
                     </p>
                   </div>
                   <span className="shrink-0 text-sm font-bold text-fg">
