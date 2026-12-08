@@ -12,8 +12,8 @@ export function bandRows(bands = []) {
   const ordered = [...bands].sort((a, b) => b.minDaysBefore - a.minDaysBefore)
   return ordered.map((band, index) => {
     const upper = index === 0 ? null : ordered[index - 1].minDaysBefore - 1
-    const days = upper === null ? `${band.minDaysBefore}+ days`
-      : upper === band.minDaysBefore ? `${band.minDaysBefore} days` : `${band.minDaysBefore}–${upper} days`
+    const days = upper === null ? `${band.minDaysBefore}+ days left`
+      : upper === band.minDaysBefore ? `${band.minDaysBefore} days left` : `${band.minDaysBefore} to ${upper} days left`
     return { key: band.minDaysBefore, days, refund: band.refundPercent === 0 ? "No refund" : `${band.refundPercent}%` }
   })
 }

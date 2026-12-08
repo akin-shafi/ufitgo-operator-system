@@ -7,11 +7,7 @@ import { Spinner } from "../../components/common/Spinner"
 import { PolicyTable } from "../../components/features/cancellations/PolicyTable"
 import { cancellationService } from "../../api/services/cancellation.service"
 
-const TABLES = [
-  { key: "hajj", title: "Hajj" },
-  { key: "umrah", title: "Umrah" },
-  { key: "standard", title: "Tours and other packages" },
-]
+const TABLE_LABELS = { hajj: "Hajj", umrah: "Umrah", standard: "Tours and other packages" }
 
 export default function CancellationPolicyScreen() {
   const navigate = useNavigate()
@@ -20,6 +16,7 @@ export default function CancellationPolicyScreen() {
 
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState(null)
+  const [selected, setSelected] = useState(null)
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -30,6 +27,7 @@ export default function CancellationPolicyScreen() {
       setError("")
       const value = await cancellationService.getPolicy()
       setStatus(value)
+      setSelected(value.relevantTables?.[0] ?? "standard")
     } catch (err) {
       setError(err.message || "Could not load the cancellation policy.")
     } finally {
@@ -75,11 +73,23 @@ export default function CancellationPolicyScreen() {
 
         {!loading && status && (
           <>
-            <div className="space-y-4">
-              {TABLES.map((table) => (
-                <PolicyTable key={table.key} title={table.title} bands={status.policy.tables[table.key]} />
-              ))}
-            </div>
+            {status.relevantTables?.length > 1 && (
+              <div className="flex rounded-xl border border-border bg-bg p-1">
+                {status.relevantTables.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSelected(key)}
+                    className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-colors ${
+                      selected === key ? "bg-card text-fg shadow-sm" : "text-fg/60"
+                    }`}
+                  >
+                    {TABLE_LABELS[key]}
+                  </button>
+                ))}
+              </div>
+            )}
+            <PolicyTable title={TABLE_LABELS[selected] ?? "Your packages"} bands={status.policy.tables[selected ?? "standard"]} />
 
             {status.policy.operatorText && (
               <p className="whitespace-pre-line text-sm leading-6 text-fg/70">{status.policy.operatorText}</p>
