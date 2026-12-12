@@ -3,8 +3,8 @@ import { apiClient } from "../client.js"
 import { ENDPOINTS } from "../endpoints.js"
 
 export const authService = {
-  login: async (email: string, password: string) => {
-    const response = await apiClient.post(ENDPOINTS.AUTH.LOGIN, { email, password, browserSession: true })
+  login: async (email: string, password: string, turnstileToken?: string) => {
+    const response = await apiClient.post(ENDPOINTS.AUTH.LOGIN, { email, password, browserSession: true, turnstileToken })
     return response
   },
 
@@ -151,9 +151,37 @@ type OnboardingAccount = {
   onboardingEmailVerified: boolean
 }
 
+export type OnboardingResumeStep = "business_basics" | "company_details" | "services_licence" |
+  "director_details" | "contact_person" | "business_documents" | "settlement_account"
+export type OnboardingStageState = "completed" | "available" | "locked" | "action_needed" | "under_review"
+export type OnboardingStage = {
+  state: OnboardingStageState
+  complete: boolean
+  canOpen: boolean
+  resumeStep: OnboardingResumeStep | null
+}
+export type OnboardingApplication = {
+  id: string
+  status: string
+  version: number
+  draft: Partial<OnboardingDraft>
+  rejectionReason?: string | null
+  submittedAt?: string | null
+}
+export type OnboardingProgress = {
+  application: OnboardingApplication | null
+  status: "pending" | "under_review" | "rejected" | "approved"
+  stages: Record<"businessDetails" | "businessDocuments" | "settlementAccount" | "accountActivation", OnboardingStage>
+  nextStep: OnboardingResumeStep | "submission" | null
+  submitted: boolean
+  canSubmit: boolean
+  showPreparation: boolean
+  cancellationPolicy?: { agreed: boolean | null }
+}
+
 export const onboardingService = {
-  createAccount: (email: string, password: string, partnerType: OnboardingFormData["partnerType"]) =>
-    apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType, browserSession: true }),
+  createAccount: (email: string, password: string, partnerType: OnboardingFormData["partnerType"], turnstileToken?: string) =>
+    apiClient.post("/operator/onboarding/account", { email: email.trim().toLowerCase(), password, partnerType, browserSession: true, turnstileToken }),
 
   sendEmailCode: () => apiClient.post("/operator/onboarding/account/email-code"),
 
@@ -165,6 +193,17 @@ export const onboardingService = {
 
   saveDraft: (version: number | null, draft: OnboardingDraft) =>
     apiClient.put<unknown, { version: number }>("/operator/onboarding/application", { version, draft }),
+
+  /** Authoritative onboarding stages and next required step, computed from saved server data. */
+  progress: () => apiClient.get<unknown, OnboardingProgress>("/operator/onboarding/application/progress"),
+
+  /** Submits the complete application for review. Throws a descriptive error when incomplete. */
+  submitApplication: (version: number) =>
+    apiClient.post<unknown, OnboardingApplication>("/operator/onboarding/application/submit", { version }),
+
+  /** Reopens a rejected application so its draft becomes editable again. */
+  reopenApplication: (version: number) =>
+    apiClient.post<unknown, OnboardingApplication>("/operator/onboarding/application/reopen", { version }),
 
   listEvidence: () => apiClient.get("/operator/onboarding/documents"),
   removeEvidence: (id: string) => apiClient.delete(`/operator/onboarding/documents/${encodeURIComponent(id)}`),

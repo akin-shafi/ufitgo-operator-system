@@ -3,18 +3,22 @@ import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { Input } from "../common/Input"
 import { PasswordStrengthMeter } from "../common/PasswordStrengthMeter"
+import { Turnstile } from "../common/Turnstile.jsx"
 import { OnboardingFormData } from "../../api/services/auth.service"
 
 interface StepAuthCredentialsProps {
   data: OnboardingFormData
   update: (fields: Partial<OnboardingFormData>) => void
+  onTurnstileToken?: (token: string) => void
 }
 
 export function StepAuthCredentials({
   data,
   update,
+  onTurnstileToken,
 }: StepAuthCredentialsProps) {
   const [showPassword, setShowPassword] = useState(false)
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
   return (
     <div className="space-y-6">
@@ -59,6 +63,10 @@ export function StepAuthCredentials({
         onChange={(e) => update({ confirmPassword: e.target.value })}
         placeholder="Re-enter password"
       />
+
+      {onTurnstileToken && (
+        <Turnstile siteKey={turnstileSiteKey} onVerify={onTurnstileToken} onExpire={() => onTurnstileToken("")} />
+      )}
     </div>
   )
 }

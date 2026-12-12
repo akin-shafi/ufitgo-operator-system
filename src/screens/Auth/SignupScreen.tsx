@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { Input } from "../../components/common/Input"
 import { OnboardingLayout } from "../../components/onboarding/OnboardingLayout"
@@ -39,6 +39,7 @@ function message(error: unknown): string {
 
 export default function SignupScreen() {
   const { operator, loading: authLoading, startSession, updateOperator, logout } = useAuth()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -48,6 +49,7 @@ export default function SignupScreen() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [code, setCode] = useState("")
+  const [turnstileToken, setTurnstileToken] = useState("")
   const [formData, setFormData] = useState<OnboardingFormData>(initialOnboardingData)
   const [issues, setIssues] = useState<OnboardingIssue[]>([])
   const [draftStatus, setDraftStatus] = useState("")
@@ -96,6 +98,19 @@ export default function SignupScreen() {
         let draft: { draft: Partial<Draft>; version: number } | null = null
         if (account.onboardingEmailVerified) draft = await onboardingService.getDraft()
         if (!active) return
+        if (account.onboardingEmailVerified) {
+          try {
+            const progress = await onboardingService.progress()
+            if (!active) return
+            if (progress.submitted) {
+              navigate("/signup-success", { replace: true })
+              return
+            }
+          } catch {
+            // Progress is an enhancement over the draft-based step logic below; if it's
+            // unavailable, fall through rather than blocking the wizard.
+          }
+        }
         let restored = draft?.draft || {}
         version.current = draft?.version ?? null
         let recovered = false
@@ -224,7 +239,7 @@ export default function SignupScreen() {
           throw new Error("Password must be at least 8 characters and at most 72 UTF-8 bytes.")
         }
         if (formData.password !== formData.confirmPassword) throw new Error("Passwords do not match.")
-        const result = await onboardingService.createAccount(formData.email, formData.password, formData.partnerType)
+        const result = await onboardingService.createAccount(formData.email, formData.password, formData.partnerType, turnstileToken)
         startSession(result)
         setFormData((previous) => ({ ...previous, password: "", confirmPassword: "" }))
         setStep(2)
@@ -305,7 +320,7 @@ export default function SignupScreen() {
         <p>You are already signed in. Sign out before creating another account. <button type="button" className="underline" onClick={() => void logout()}>Sign out</button></p>
       )}
       {!restoring && !restoreFailed && step === 0 && <StepPartnerType selected={formData.partnerType} onSelect={(type) => updateForm({ partnerType: type })} />}
-      {!restoring && !restoreFailed && step === 1 && <StepAuthCredentials data={formData} update={updateForm} />}
+      {!restoring && !restoreFailed && step === 1 && <StepAuthCredentials data={formData} update={updateForm} onTurnstileToken={setTurnstileToken} />}
       {!restoring && !restoreFailed && step === 2 && (
         <div>
           <h2 className="text-xl font-bold">Verify your email</h2>
@@ -324,7 +339,8 @@ export default function SignupScreen() {
           <p className="text-sm text-gray-600">Fields marked * are required to continue. You can save an incomplete draft. The next step collects documents and bank details; this draft is not yet submitted.</p>
         </fieldset>
       )}
-      {!restoring && !restoreFailed && step === 5 && <StepEvidence data={formData} />}
+      {!restoring && !restoreFailed && step === 5 && <StepEvidence data={formData} version={version.current}
+        onSubmitted={() => navigate("/signup-success")} />}
     </OnboardingLayout>
   )
 }

@@ -55,6 +55,11 @@ function App() {
             <Route path="/reset-password" element={<ResetPasswordScreen />} />
             <Route path="/setup-password" element={<SetupPasswordScreen />} />
             <Route path="/signup-success" element={<SignupSuccess />} />
+            {/* Reuses the dashboard's cancellation-policy screen, but outside ProtectedRoute and
+                PolicyInterceptorRoute: an onboarding-restricted operator cannot reach either (the
+                former sends them straight back to /signup, and the latter would redirect them to
+                an unrelated commission-policy page they also cannot reach yet). */}
+            <Route path="/signup/cancellation-policy" element={<CancellationPolicyScreen embedded />} />
 
             {/* ===================== */}
             {/* PROTECTED APP ROUTES */}

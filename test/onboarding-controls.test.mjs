@@ -36,6 +36,7 @@ before(async () => {
         export { apiClient } from "./src/api/client";
         export { default as SignupScreen } from "./src/screens/Auth/SignupScreen";
         export { validateOnboardingStep } from "./src/components/onboarding/validation";
+        export { cancellationService } from "./src/api/services/cancellation.service";
       `,
       resolveDir: root,
     },
@@ -52,6 +53,10 @@ before(async () => {
   act = React.act
   ;({ createRoot } = await import("react-dom/client"))
   components = await import(output)
+  // Default fast, inert mocks for the two services that would otherwise reach the real (absent)
+  // backend during every SignupScreen/StepEvidence render; individual tests override as needed.
+  components.onboardingService.progress = async () => ({ submitted: false })
+  components.cancellationService.getPolicy = async () => ({ agreedToCurrent: true, policy: { version: 1 } })
 })
 
 after(async () => {
@@ -608,12 +613,14 @@ test("phone inputs clean pasted formatting while retaining the international pre
 })
 
 test("custom document picker shows filenames, locks uploads, retains failures and resets on success", async () => {
+  const { MemoryRouter } = await import("react-router-dom")
   const originals = {
     listEvidence: components.onboardingService.listEvidence,
     getSettlementCandidate: components.onboardingService.getSettlementCandidate,
     getSettlementBanks: components.onboardingService.getSettlementBanks,
     uploadEvidence: components.onboardingService.uploadEvidence,
   }
+  const originalGetPolicy = components.cancellationService.getPolicy
   let resolveUpload
   let rejectUpload
   const uploads = []
@@ -624,7 +631,9 @@ test("custom document picker shows filenames, locks uploads, retains failures an
     uploads.push({ type, file })
     return new Promise((resolve, reject) => { resolveUpload = resolve; rejectUpload = reject })
   }
-  const ui = await mount(React.createElement(components.StepEvidence))
+  components.cancellationService.getPolicy = async () => ({ agreedToCurrent: true, policy: { version: 1 } })
+  const ui = await mount(React.createElement(MemoryRouter, { initialEntries: ["/signup"] },
+    React.createElement(components.StepEvidence)))
   try {
     let input = ui.container.querySelector('input[type="file"]')
     const button = [...ui.container.querySelectorAll("button")].find((item) => item.textContent === "Upload document")
@@ -662,25 +671,30 @@ test("custom document picker shows filenames, locks uploads, retains failures an
   } finally {
     await ui.close()
     Object.assign(components.onboardingService, originals)
+    components.cancellationService.getPolicy = originalGetPolicy
   }
 })
 
 test("documents copy explains upload steps and draft status without internal terminology", async () => {
+  const { MemoryRouter } = await import("react-router-dom")
   const originalEvidence = components.onboardingService.listEvidence
   const originalCandidate = components.onboardingService.getSettlementCandidate
   const originalBanks = components.onboardingService.getSettlementBanks
+  const originalGetPolicy = components.cancellationService.getPolicy
   components.onboardingService.listEvidence = async () => [{ id: "doc1", type: "cac", uploadedAt: "2026-12-01T00:00:00Z" }]
   components.onboardingService.getSettlementCandidate = async () => ({
     bankCode: "044", accountNumber: "0123456789", accountName: "Example Ltd", status: "pending",
   })
   components.onboardingService.getSettlementBanks = async () => [{ code: "044", name: "Access Bank" }]
-  const ui = await mount(React.createElement(components.StepEvidence, {
-    data: { ...components.initialOnboardingData, partnerType: "tour-operator", licenceRelationship: "direct" },
-  }))
+  components.cancellationService.getPolicy = async () => ({ agreedToCurrent: true, policy: { version: 1 } })
+  const ui = await mount(React.createElement(MemoryRouter, { initialEntries: ["/signup"] },
+    React.createElement(components.StepEvidence, {
+      data: { ...components.initialOnboardingData, partnerType: "tour-operator", licenceRelationship: "direct" },
+    })))
   try {
     const text = ui.container.textContent
     assert.match(text, /Documents and bank details/)
-    assert.match(text, /You cannot submit your application yet/)
+    assert.match(text, /submit your application for approval/)
     assert.match(text, /Choose the document type, select a file/)
     assert.match(text, /Your company's CAC certificate/)
     assert.match(text, /Your company's NAHCON licence or approval document, if available/)
@@ -694,12 +708,14 @@ test("documents copy explains upload steps and draft status without internal ter
   } finally {
     await ui.close()
     components.onboardingService.listEvidence = originalEvidence
+    components.cancellationService.getPolicy = originalGetPolicy
     components.onboardingService.getSettlementCandidate = originalCandidate
     components.onboardingService.getSettlementBanks = originalBanks
   }
 })
 
 test("licence relationship switches show separate fields, preserve edits and guide evidence uploads", async () => {
+  const { MemoryRouter } = await import("react-router-dom")
   function Example() {
     const [data, setData] = React.useState({
       ...components.initialOnboardingData, partnerType: "tour-operator", nahconLicense: "OWN-123",
@@ -710,10 +726,13 @@ test("licence relationship switches show separate fields, preserve edits and gui
       }),
       React.createElement(components.StepEvidence, { data }))
   }
+  const originalGetPolicy = components.cancellationService.getPolicy
   components.onboardingService.listEvidence = async () => []
   components.onboardingService.getSettlementCandidate = async () => null
   components.onboardingService.getSettlementBanks = async () => []
-  const ui = await mount(React.createElement(Example))
+  components.cancellationService.getPolicy = async () => ({ agreedToCurrent: true, policy: { version: 1 } })
+  const ui = await mount(React.createElement(MemoryRouter, { initialEntries: ["/signup"] },
+    React.createElement(Example)))
   const selectRelationship = async (text) => {
     const label = [...ui.container.querySelectorAll("label")].find((item) => item.textContent === "How does your business operate? *")
     const input = document.getElementById(label.htmlFor)
@@ -748,7 +767,7 @@ test("licence relationship switches show separate fields, preserve edits and gui
     await type(country, "Saudi")
     await key(country, "Enter")
     assert.doesNotMatch(ui.container.textContent, /How does your business operate|What to upload/)
-  } finally { await ui.close() }
+  } finally { await ui.close(); components.cancellationService.getPolicy = originalGetPolicy }
 })
 
 test("keyboard navigation, Escape, blur and no matches never commit search text", async () => {
@@ -824,11 +843,15 @@ test("all onboarding dropdowns use the shared control for every partner type", a
   components.onboardingService.listEvidence = async () => []
   components.onboardingService.getSettlementCandidate = async () => null
   components.onboardingService.getSettlementBanks = async () => [{ code: "001", name: "Test Bank" }]
-  const evidence = await mount(React.createElement(components.StepEvidence))
+  const originalGetPolicy = components.cancellationService.getPolicy
+  components.cancellationService.getPolicy = async () => ({ agreedToCurrent: true, policy: { version: 1 } })
+  const { MemoryRouter } = await import("react-router-dom")
+  const evidence = await mount(React.createElement(MemoryRouter, { initialEntries: ["/signup"] },
+    React.createElement(components.StepEvidence)))
   try {
     assert.equal(evidence.container.querySelector("select"), null)
     assert.equal(evidence.container.querySelectorAll('[role="combobox"]').length, 2)
-  } finally { await evidence.close() }
+  } finally { await evidence.close(); components.cancellationService.getPolicy = originalGetPolicy }
 })
 
 test("year established accepts only digits and can be cleared", async () => {

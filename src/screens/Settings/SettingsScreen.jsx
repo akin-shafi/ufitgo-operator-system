@@ -67,7 +67,6 @@ export default function SettingsScreen() {
 const ProfileTab = ({ operator, updateOperator }) => {
   const [formData, setFormData] = useState({
     companyName: operator?.companyName || "",
-    email: operator?.email || "",
     phone: operator?.phone || "",
   })
   const [saving, setSaving] = useState(false)
@@ -113,10 +112,10 @@ const ProfileTab = ({ operator, updateOperator }) => {
         <Input
           label="Business Email"
           type="email"
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          required
+          value={operator?.email || ""}
+          disabled
         />
+        <p className="-mt-3 mb-4 text-xs text-fg/60">To change your login email, contact UfitGo support.</p>
         <Input
           label="Phone Number"
           value={formData.phone}

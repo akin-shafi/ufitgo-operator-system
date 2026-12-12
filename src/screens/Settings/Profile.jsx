@@ -16,7 +16,6 @@ export const SettingsScreen = () => {
   const [profileData, setProfileData] = useState({
     firstName: user?.firstName || "",
     lastName: user?.lastName || "",
-    email: user?.email || "",
     phone: user?.phone || "",
     companyName: user?.companyName || "",
     stock_status: user?.stock_status || "In Stock",
@@ -118,10 +117,10 @@ export const SettingsScreen = () => {
               <Input
                 label="Email"
                 type="email"
-                value={profileData.email}
-                onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                required
+                value={user?.email || ""}
+                disabled
               />
+              <p className="-mt-3 mb-4 text-xs text-fg/60">To change your login email, contact UfitGo support.</p>
 
               <Input
                 label="Phone Number"

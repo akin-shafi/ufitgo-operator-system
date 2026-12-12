@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { onboardingService, type OnboardingFormData } from "../../api/services/auth.service"
+import { cancellationService } from "../../api/services/cancellation.service"
 import { Input } from "../common/Input"
 import { SearchableSelect } from "../common/SearchableSelect"
 import { FilePicker } from "../common/FilePicker"
@@ -8,6 +10,7 @@ type Document = { id: string; type: string; uploadedAt: string }
 type Candidate = { bankCode: string; accountNumber: string; accountName: string; status: string }
 type Bank = { code: string; name: string }
 type Preview = { bankCode: string; accountNumber: string; accountName: string }
+type PolicyStatus = { agreedToCurrent: boolean; policy: { version: number } }
 const documentTypes = [
   { value: "cac", label: "Business registration (CAC / CR)" },
   { value: "license", label: "Licence" },
@@ -21,7 +24,12 @@ function errorText(error: unknown) {
   return "Could not complete the request. Please try again."
 }
 
-export function StepEvidence({ data }: { data?: OnboardingFormData }) {
+export function StepEvidence({ data, version, onSubmitted }: {
+  data?: OnboardingFormData
+  version?: number | null
+  onSubmitted?: () => void
+}) {
+  const navigate = useNavigate()
   const isAffiliate = data?.country === "Nigeria" && data.partnerType === "tour-operator" && data.licenceRelationship === "affiliate"
   const isDirect = data?.country === "Nigeria" && data.partnerType === "tour-operator" && data.licenceRelationship === "direct"
   const [documents, setDocuments] = useState<Document[]>([])
@@ -41,6 +49,10 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
   const [fileInputKey, setFileInputKey] = useState(0)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
+  const [policy, setPolicy] = useState<PolicyStatus | null>(null)
+  const [policyError, setPolicyError] = useState("")
+  const [policyRetry, setPolicyRetry] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -107,11 +119,37 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
     } catch (err) { setError(errorText(err)) } finally { setLoading(false) }
   }
 
+  useEffect(() => {
+    let active = true
+    setPolicyError("")
+    cancellationService.getPolicy().then((result: PolicyStatus) => { if (active) setPolicy(result) })
+      .catch((err: unknown) => { if (active) setPolicyError(errorText(err)) })
+    return () => { active = false }
+  }, [policyRetry])
+
+  const hasCac = documents.some((document) => document.type === "cac")
+  const bankSaved = candidate?.status === "pending_review"
+  const policyAgreed = policy?.agreedToCurrent === true
+  const canSubmit = hasCac && bankSaved && policyAgreed && typeof version === "number"
+
+  const submit = async () => {
+    if (!canSubmit || submitting || typeof version !== "number") return
+    setSubmitting(true); setError(""); setNotice("")
+    try {
+      await onboardingService.submitApplication(version)
+      onSubmitted?.()
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div><h2 className="text-xl font-bold">Documents and bank details</h2>
         <p className="mt-2 text-sm text-gray-600">Upload your documents and add your business bank account. Each item is saved to your draft.</p>
-        <p className="mt-2 text-sm text-gray-600">You cannot submit your application yet. Saving these details does not submit it for approval.</p></div>
+        <p className="mt-2 text-sm text-gray-600">Once your documents, bank account and the cancellation policy below are complete, you can submit your application for approval.</p></div>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
       <section className="space-y-3">
@@ -152,6 +190,30 @@ export function StepEvidence({ data }: { data?: OnboardingFormData }) {
         {previewError && <p role="alert" className="text-sm text-red-700">{previewError} <button type="button" className="underline" onClick={() => setPreviewRetry((n) => n + 1)}>Retry</button></p>}
         <button type="button" disabled={loading || previewLoading || !preview || preview.bankCode !== bankCode || preview.accountNumber !== accountNumber}
           onClick={() => void resolve()} className="rounded border px-3 py-2 disabled:opacity-50">Save bank account</button>
+      </section>
+      <section className="space-y-2 border-t pt-4">
+        <h3 className="font-semibold">Cancellation policy</h3>
+        <p className="text-sm text-gray-600">Review and agree to the refund policy you'll offer customers before you can submit your application.</p>
+        {policyError && <p role="alert" className="text-sm text-red-700">{policyError} <button type="button" className="underline" onClick={() => setPolicyRetry((n) => n + 1)}>Retry</button></p>}
+        {policyAgreed ? (
+          <p className="text-sm text-green-700">✓ You agreed to version {policy?.policy.version}.</p>
+        ) : policy ? (
+          <button type="button" onClick={() => navigate("/signup/cancellation-policy", { state: { returnTo: "/signup" } })}
+            className="rounded border px-3 py-2 text-sm font-semibold disabled:opacity-50">Review and agree to the cancellation policy</button>
+        ) : null}
+      </section>
+      <section className="space-y-3 border-t pt-4">
+        <h3 className="font-semibold">Submit for approval</h3>
+        <p className="text-sm text-gray-600">
+          {!hasCac ? "Upload your CAC / business registration certificate to continue."
+            : !bankSaved ? "Save your bank account to continue."
+            : !policyAgreed ? "Agree to the cancellation policy above to continue."
+            : "Your application is ready. Submitting sends it to UfitGo for review."}
+        </p>
+        <button type="button" disabled={!canSubmit || submitting} onClick={() => void submit()}
+          className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-contrast disabled:cursor-not-allowed disabled:opacity-50">
+          {submitting ? "Submitting..." : "Submit for approval"}
+        </button>
       </section>
     </div>
   )

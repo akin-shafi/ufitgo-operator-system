@@ -6,6 +6,7 @@ import { Eye, EyeOff, Quote, Star } from "lucide-react"
 import { useAuth } from "../../context/AuthContext.jsx"
 import { Input } from "../../components/common/Input"
 import { Button } from "../../components/common/Button.jsx"
+import { Turnstile } from "../../components/common/Turnstile.jsx"
 
 const TESTIMONIALS = [
   {
@@ -31,6 +32,8 @@ function LoginScreen() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [testimonialIndex, setTestimonialIndex] = useState(0)
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
 
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -51,7 +54,7 @@ function LoginScreen() {
     setLoading(true)
 
     try {
-      const result = await login(email.trim(), password)
+      const result = await login(email.trim(), password, turnstileToken)
       localStorage.setItem("login_time", Date.now().toString())
       const returnTo = new URLSearchParams(location.search).get("returnTo")
       navigate(result.operator?.onboardingRestricted ? "/signup" :
@@ -128,6 +131,7 @@ function LoginScreen() {
             )}
 
             {/* Submit */}
+            <Turnstile siteKey={turnstileSiteKey} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken("")} />
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </Button>

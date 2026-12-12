@@ -38,9 +38,9 @@ export const AuthProvider = ({ children }) => {
     initializeAuth()
   }, [])
 
-  const login = async (email, password) => {
+  const login = async (email, password, turnstileToken) => {
     try {
-      const response = await authService.login(email, password)
+      const response = await authService.login(email, password, turnstileToken)
       saveSession(response)
 
       // Save token and operator to localStorage
