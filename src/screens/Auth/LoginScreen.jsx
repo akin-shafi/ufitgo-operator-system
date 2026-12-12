@@ -132,7 +132,7 @@ function LoginScreen() {
 
             {/* Submit */}
             <Turnstile siteKey={turnstileSiteKey} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken("")} />
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading || (!!turnstileSiteKey && !turnstileToken)}>
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>

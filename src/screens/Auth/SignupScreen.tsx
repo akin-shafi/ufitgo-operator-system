@@ -278,10 +278,11 @@ export default function SignupScreen() {
   }
 
   const back = step === 1 ? () => setStep(0) : step === 4 ? () => setStep(3) : step === 5 ? () => setStep(4) : undefined
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
   return (
     <OnboardingLayout currentStep={step} onBack={loading ? undefined : back} onNext={step === 5 ? undefined : next}
       nextLabel={step === 1 ? "Create account" : step === 2 ? "Verify email" : step === 4 ? "Save and continue" : "Continue"}
-      nextDisabled={authLoading || restoring || restoreFailed || !!conflictingRecovery || (operator && !operator.onboardingRestricted)}
+      nextDisabled={authLoading || restoring || restoreFailed || !!conflictingRecovery || (operator && !operator.onboardingRestricted) || (step === 1 && !!turnstileSiteKey && !turnstileToken)}
       loading={loading || restoring}>
       {error && <p role="alert" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
       {!!issues.length && <div ref={issueSummary} tabIndex={-1} role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
