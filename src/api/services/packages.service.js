@@ -29,6 +29,12 @@ export const packagesService = {
     return res.data
   },
 
+  // Copies a package as a new draft option of the same trip (same departure, different option).
+  createVariant: async (id, variantLabel) => {
+    const res = await apiClient.post(`/operator/packages/${id}/variant`, { variantLabel })
+    return res.data
+  },
+
   delete: async (id) => {
     const res = await apiClient.delete(ENDPOINTS.PACKAGES.DELETE(id))
     return res.data

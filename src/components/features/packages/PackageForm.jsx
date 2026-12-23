@@ -68,6 +68,7 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
     season: initialData?.season ?? null,
     seasonYear: initialData?.seasonYear ?? "",
     serviceLevel: initialData?.serviceLevel || "standard",
+    variantLabel: initialData?.variantLabel || "",
 
     isGroupPackage: initialData?.isGroupPackage ?? true,
 
@@ -412,6 +413,20 @@ export const PackageForm = ({ initialData, onSubmit, onCancel }) => {
                 </select>
               </div>
             </div>
+
+            <label className="block text-sm font-medium text-fg mt-4">
+              Option name (optional)
+              <input
+                value={formData.variantLabel}
+                maxLength={60}
+                onChange={(e) => setFormData((prev) => ({ ...prev, variantLabel: e.target.value }))}
+                placeholder="e.g. VIP Single, or Gold"
+                className="mt-2 w-full bg-bg border border-border rounded-xl px-4 py-3 text-fg"
+              />
+              <span className="mt-1 block text-xs font-normal text-fg/60">
+                Names this package within its trip. Travellers see packages for the same departure together and choose by this name. Leave blank if it is your only option.
+              </span>
+            </label>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               {formData.packageType === "umrah" && (
