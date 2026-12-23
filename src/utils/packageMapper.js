@@ -23,6 +23,7 @@ export const mapApiPackageToFormInitialData = (pkg) => {
     reviewStatus: pkg.reviewStatus || "draft",
     reviewReason: pkg.reviewReason || "",
     name: pkg.title || "",
+    variantLabel: pkg.variantLabel || "",
     priceOnRequest: pkg.priceOnRequest === true,
     description: pkg.description || "",
     itinerary: pkg.itinerary || "",
@@ -111,6 +112,7 @@ export const mapFormPayloadToApiPayload = (payload, initialData) => {
 
   return {
     title: payload.name,
+    variantLabel: (payload.variantLabel || "").trim(),
     description: payload.description,
     itinerary: payload.itinerary || null,
     accommodation: payload.accommodation || null,

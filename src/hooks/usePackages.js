@@ -78,6 +78,11 @@ export const usePackages = () => {
     return updated
   }
 
+  const createVariant = async (id, variantLabel) => {
+    const response = await packagesService.createVariant(id, variantLabel)
+    return response?.data
+  }
+
   const deletePackage = async (id) => {
     await packagesService.delete(id)
     setPackages((prev) => prev.filter((pkg) => pkg.id !== id))
@@ -108,6 +113,7 @@ export const usePackages = () => {
     createPackage,
     updatePackage,
     deletePackage,
+    createVariant,
     suggestPackageContent, // ← Now properly exposed
   }
 }
